@@ -17,8 +17,18 @@ main { width: min(100%, 490px); padding: clamp(14px, 4vw, 26px); border-radius: 
 h1 { margin: 0; font-size: clamp(28px, 7.5vw, 46px); letter-spacing: -.06em; }
 p { margin: 6px 0 14px; }
 header, .stats { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.stats { justify-content: flex-start; margin-bottom: 12px; font-weight: 750; }
-.stats span { flex: 1; background: #f1e8ff; border-radius: 12px; padding: 10px; text-align: center; }
+.stats { justify-content: flex-start; margin-bottom: 12px; font-weight: 750; gap: 8px; }
+.stats span { flex: 1; background: #f1e8ff; border-radius: 12px; padding: 9px 6px; text-align: center; font-size: .95rem; transition: background .2s ease; }
+.stats span.goal-met { background: #dff8e5; color: #196b2e; }
+.modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; margin-bottom: 12px;
+  border-radius: 99px; background: #f1e8ff; }
+.modes button { min-height: 38px; border: 0; border-radius: 99px; padding: 6px 10px; background: transparent;
+  color: #543782; font-weight: 750; font-size: .92rem; transition: transform .1s ease, background .15s ease, color .15s ease; }
+.modes button:active:not(:disabled) { transform: scale(.96); }
+.modes button[aria-pressed="true"][data-mode="easy"] { background: #269d49; color: #fff; }
+.modes button[aria-pressed="true"][data-mode="moderate"] { background: #6039a0; color: #fff; }
+.modes button[aria-pressed="true"][data-mode="hard"] { background: #d63651; color: #fff; }
+.modes button:disabled { opacity: .55; cursor: default; }
 button { font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .actions { display: flex; gap: 8px; flex-shrink: 0; }
 .actions button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; border: 0; border-radius: 99px;
@@ -71,6 +81,11 @@ button:focus-visible { outline: 2px solid #f6cb56; outline-offset: 1px; }
       <stop offset="52%" stop-color="#b346e8"/>
       <stop offset="100%" stop-color="#610e94"/>
     </linearGradient>
+    <linearGradient id="g5" x1="15%" y1="10%" x2="85%" y2="92%">
+      <stop offset="0%" stop-color="#ffd08a"/>
+      <stop offset="52%" stop-color="#ff6b22"/>
+      <stop offset="100%" stop-color="#b32400"/>
+    </linearGradient>
     <symbol id="candy-0" viewBox="0 0 64 64">
       <!-- Heart Drop -->
       <path d="M32 56C18 45.5 8 36 8 23.5 8 14.8 14.8 8 22.8 8c4.3 0 7.6 2 9.2 4.8C33.6 10 36.9 8 41.2 8 49.2 8 56 14.8 56 23.5 56 36 46 45.5 32 56Z" fill="url(#g0)" stroke="#ffc4d6" stroke-width="1.6"/>
@@ -103,6 +118,13 @@ button:focus-visible { outline: 2px solid #f6cb56; outline-offset: 1px; }
       <path d="M32 32c0-3.2 2.8-5.5 6-5.5 4.8 0 8 4 8 8.5 0 6.5-5.6 11.5-12.5 11.5-8.5 0-15-6.8-15-15.2 0-9.6 7.8-16.8 17.2-16.8 7.4 0 13.5 4.2 16 10.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" opacity=".68"/>
       <ellipse cx="23" cy="18" rx="6" ry="3" transform="rotate(-30 23 18)" fill="#fff" opacity=".5"/>
     </symbol>
+    <symbol id="candy-5" viewBox="0 0 64 64">
+      <!-- Tangerine Sun Hexagon -->
+      <path d="M32 6l21 12v28L32 58 11 46V18Z" stroke="url(#g5)" stroke-width="4" stroke-linejoin="round" fill="url(#g5)"/>
+      <circle cx="32" cy="32" r="10.5" fill="#fff2cc" opacity=".35"/>
+      <path d="M32 14v7M32 43v7M16.5 23l6 3.5M41.5 37.5l6 3.5M47.5 23l-6 3.5M22.5 37.5l-6 3.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".62"/>
+      <ellipse cx="24" cy="17" rx="5.5" ry="2.6" transform="rotate(-24 24 17)" fill="#fff" opacity=".58"/>
+    </symbol>
     <symbol id="icon-undo" viewBox="0 0 24 24">
       <path d="M9 14L4 9l5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
@@ -115,21 +137,34 @@ button:focus-visible { outline: 2px solid #f6cb56; outline-offset: 1px; }
 <main>
   <header><h1>Sugar Swap</h1><div class="actions"><button id="undo" type="button" disabled><svg aria-hidden="true"><use href="#icon-undo"/></svg>Undo</button><button id="restart" type="button"><svg aria-hidden="true"><use href="#icon-restart"/></svg>Restart</button></div></header>
   <p>Swipe, drag, or tap two neighboring candies to swap. Match 3 or more in a row or column.</p>
-  <div class="stats"><span>Score <b id="score">0</b></span><span>Moves <b id="moves">20</b></span></div>
+  <div class="modes" role="group" aria-label="Difficulty mode">
+    <button type="button" data-mode="easy" aria-pressed="false">Easy</button>
+    <button type="button" data-mode="moderate" aria-pressed="true">Moderate</button>
+    <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+  </div>
+  <div class="stats"><span id="score-card">Score <b id="score">0</b></span><span>Goal <b id="goal">900</b></span><span>Moves <b id="moves">20</b></span></div>
   <div id="board" role="group" aria-label="Candy board"></div>
   <p id="status" role="status"></p>
 </main>
 <script>
 const size = 8;
-const candyNames = ['Pink heart', 'Yellow star', 'Green clover', 'Blue gem', 'Purple swirl'];
+const MODES = {
+  easy: {label: 'Easy', candies: 4, moves: 25, goal: 600},
+  moderate: {label: 'Moderate', candies: 5, moves: 20, goal: 900},
+  hard: {label: 'Hard', candies: 6, moves: 15, goal: 1000}
+};
+const candyNames = ['Pink heart', 'Yellow star', 'Green clover', 'Blue gem', 'Purple swirl', 'Orange sun'];
 const grid = document.querySelector('#board');
 const status = document.querySelector('#status');
 const undoButton = document.querySelector('#undo');
 const restartButton = document.querySelector('#restart');
+const modeButtons = [...document.querySelectorAll('.modes button')];
+const scoreCard = document.querySelector('#score-card');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let currentMode = 'moderate';
 let board, score, moves, selected, previousTurn, gesture;
 let busy = false;
-const randomCandy = () => Math.floor(Math.random() * candyNames.length);
+const randomCandy = () => Math.floor(Math.random() * MODES[currentMode].candies);
 
 function matches() {
   const found = new Set();
@@ -283,23 +318,36 @@ async function playSwap(first, index, startFirst, startSecond) {
     ], 230, 'cubic-bezier(.3,.05,.6,1)')));
     cleared = matches();
   }
+  const {goal} = MODES[currentMode];
   if (moves === 0) {
-    status.textContent = 'Game over! Final score: ' + score + '.';
+    status.textContent = score >= goal
+      ? 'Level cleared! Final score: ' + score + ' (Goal: ' + goal + ').'
+      : 'Game over! Final score: ' + score + ' / ' + goal + '.';
   } else if (!findMove()) {
     newBoard();
     status.textContent = 'No swaps left on that board. Fresh candies added!';
   } else {
-    status.textContent = '+' + (score - previousScore) + ' points';
+    const gained = score - previousScore;
+    status.textContent = previousScore < goal && score >= goal
+      ? '+' + gained + ' points — Goal reached!'
+      : '+' + gained + ' points';
   }
   busy = false;
   render();
 }
 
 function render() {
+  const mode = MODES[currentMode];
   undoButton.disabled = busy || !previousTurn;
   restartButton.disabled = busy;
+  modeButtons.forEach(button => {
+    button.disabled = busy;
+    button.setAttribute('aria-pressed', button.dataset.mode === currentMode);
+  });
   document.querySelector('#score').textContent = score;
+  document.querySelector('#goal').textContent = mode.goal;
   document.querySelector('#moves').textContent = moves;
+  scoreCard.classList.toggle('goal-met', score >= mode.goal);
   // Reuse buttons so keyboard focus stays on the selected cell.
   tiles.forEach((tile, index) => {
     const kind = board[index];
@@ -312,14 +360,16 @@ function render() {
   });
 }
 
-function reset() {
+function reset(mode = currentMode) {
   if (busy) return;
+  currentMode = mode;
+  const config = MODES[currentMode];
   previousTurn = null;
   newBoard();
   score = 0;
-  moves = 20;
+  moves = config.moves;
   selected = null;
-  status.textContent = 'Choose a candy to start.';
+  status.textContent = config.label + ' mode (' + config.candies + ' candies). Choose a candy to start.';
   render();
 }
 
@@ -451,7 +501,14 @@ undoButton.onclick = () => {
   status.textContent = 'Last move undone.';
   render();
 };
-restartButton.onclick = reset;
+modeButtons.forEach(button => {
+  button.onclick = () => {
+    if (busy || button.dataset.mode === currentMode) return;
+    haptic(8);
+    reset(button.dataset.mode);
+  };
+});
+restartButton.onclick = () => reset();
 reset();
 </script>
 </body>
