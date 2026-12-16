@@ -506,6 +506,46 @@
       animation: hintPulse 1.15s ease-in-out infinite;
     }
 
+    .tile.trial-swap-a {
+      z-index: 3;
+    }
+
+    .tile.trial-swap-b {
+      z-index: 2;
+    }
+
+    .tile.trial-swap-a .candy {
+      animation: trialSwapPeek 1.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    }
+
+    .tile.trial-swap-b .candy {
+      animation: trialSwapPeekBack 1.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    }
+
+    @keyframes trialSwapPeek {
+      0%, 15% {
+        transform: translate(0, 0) scale(1);
+      }
+      42%, 62% {
+        transform: translate(var(--swap-x), var(--swap-y)) scale(1.06);
+      }
+      88%, 100% {
+        transform: translate(0, 0) scale(1);
+      }
+    }
+
+    @keyframes trialSwapPeekBack {
+      0%, 15% {
+        transform: translate(0, 0) scale(1);
+      }
+      42%, 62% {
+        transform: translate(calc(var(--swap-x) * -1), calc(var(--swap-y) * -1)) scale(0.96);
+      }
+      88%, 100% {
+        transform: translate(0, 0) scale(1);
+      }
+    }
+
     @keyframes hintPulse {
 
       0%,
@@ -536,25 +576,13 @@
       overflow: visible;
     }
 
-    #fx-layer,
-    #trial-guide {
+    #fx-layer {
       position: absolute;
       inset: 0;
       pointer-events: none;
       overflow: hidden;
       border-radius: 18px;
-    }
-
-    #fx-layer {
       z-index: 4;
-    }
-
-    #trial-guide {
-      z-index: 5;
-    }
-
-    #trial-guide[hidden] {
-      display: none;
     }
 
     .float-pop {
@@ -607,37 +635,6 @@
       100% {
         opacity: 0;
         transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0.2);
-      }
-    }
-
-    #trial-pointer {
-      position: absolute;
-      width: 34px;
-      height: 34px;
-      margin: -17px 0 0 -17px;
-      filter: drop-shadow(0 3px 6px rgba(23, 8, 33, 0.7));
-      animation: guideSlide 1.35s ease-in-out infinite;
-    }
-
-    @keyframes guideSlide {
-      0% {
-        transform: translate(var(--x1), var(--y1)) scale(0.95);
-        opacity: 0;
-      }
-
-      20% {
-        transform: translate(var(--x1), var(--y1)) scale(1);
-        opacity: 1;
-      }
-
-      75% {
-        transform: translate(var(--x2), var(--y2)) scale(1);
-        opacity: 1;
-      }
-
-      100% {
-        transform: translate(var(--x2), var(--y2)) scale(0.9);
-        opacity: 0;
       }
     }
 
@@ -914,7 +911,8 @@
 
       .bg-orb,
       .tile.trial-hint,
-      #trial-pointer,
+      .tile.trial-swap-a .candy,
+      .tile.trial-swap-b .candy,
       .stat-card.low-moves {
         animation: none;
       }
@@ -966,7 +964,8 @@
       <symbol id="candy-0" viewBox="0 0 64 64">
         <!-- Pink Berry Bonbon (no heart shape) -->
         <rect x="8" y="13" width="48" height="38" rx="19" fill="url(#g0)" stroke="#ffc4d6" stroke-width="1.8" />
-        <path d="M18 16l-5 32M32 14l-5 36M46 16l-5 32" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".24" />
+        <path d="M18 16l-5 32M32 14l-5 36M46 16l-5 32" stroke="#fff" stroke-width="4" stroke-linecap="round"
+          opacity=".24" />
         <ellipse cx="22" cy="22" rx="8" ry="3.6" transform="rotate(-18 22 22)" fill="#fff" opacity=".62" />
         <circle cx="17" cy="28" r="2.2" fill="#fff" opacity=".45" />
       </symbol>
@@ -1097,12 +1096,6 @@
       <div class="board-wrap">
         <div id="board" role="group" aria-label="Candy board"></div>
         <div id="fx-layer" aria-hidden="true"></div>
-        <div id="trial-guide" aria-hidden="true" hidden>
-          <svg id="trial-pointer" viewBox="0 0 36 36">
-            <circle cx="18" cy="18" r="13" fill="#ffe066" opacity=".92" stroke="#4b247e" stroke-width="2.5" />
-            <circle cx="18" cy="18" r="5" fill="#4b247e" />
-          </svg>
-        </div>
         <div id="round-modal" hidden>
           <div class="modal-card">
             <div id="modal-stars" class="stars">★★★</div>
@@ -1159,8 +1152,6 @@
     const trialBar = document.querySelector('#trial-bar');
     const trialText = document.querySelector('#trial-text');
     const skipTrialButton = document.querySelector('#skip-trial');
-    const trialGuide = document.querySelector('#trial-guide');
-    const trialPointer = document.querySelector('#trial-pointer');
     const modeButtons = [...document.querySelectorAll('.modes button')];
     const scoreCard = document.querySelector('#score-card');
     const movesCard = document.querySelector('#moves-card');
@@ -1524,26 +1515,39 @@
       roundModal.hidden = false;
     }
 
+    function clearTrialSwapClasses() {
+      tiles.forEach(tile => {
+        tile.classList.remove('trial-swap-a', 'trial-swap-b');
+        tile.style.removeProperty('--swap-x');
+        tile.style.removeProperty('--swap-y');
+      });
+    }
+
     function updateTrialGuide() {
-      const show = trialStep > 0 && !busy && trialPair;
+      const show = trialStep > 0 && !busy && trialPair && !gesture;
       trialBar.hidden = trialStep === 0;
-      trialGuide.hidden = !show;
+      clearTrialSwapClasses();
       tiles.forEach((tile, index) => {
         tile.classList.toggle('trial-hint', Boolean(show && (index === trialPair[0] || index === trialPair[1])));
       });
       if (trialStep === 1) {
-        trialText.textContent = 'Trial 1/2: Swipe or tap the glowing pair';
+        trialText.textContent = 'Trial 1/2: Swipe or tap the swapping pair';
       } else if (trialStep === 2) {
         trialText.textContent = 'Trial 2/2: Make one more match to begin';
       }
       if (!show) return;
-      const boardRect = grid.getBoundingClientRect();
-      const fromRect = tiles[trialPair[0]].getBoundingClientRect();
-      const toRect = tiles[trialPair[1]].getBoundingClientRect();
-      trialPointer.style.setProperty('--x1', (fromRect.left - boardRect.left + fromRect.width / 2) + 'px');
-      trialPointer.style.setProperty('--y1', (fromRect.top - boardRect.top + fromRect.height / 2) + 'px');
-      trialPointer.style.setProperty('--x2', (toRect.left - boardRect.left + toRect.width / 2) + 'px');
-      trialPointer.style.setProperty('--y2', (toRect.top - boardRect.top + toRect.height / 2) + 'px');
+      const fromTile = tiles[trialPair[0]];
+      const toTile = tiles[trialPair[1]];
+      const fromRect = fromTile.getBoundingClientRect();
+      const toRect = toTile.getBoundingClientRect();
+      const dx = (toRect.left - fromRect.left) + 'px';
+      const dy = (toRect.top - fromRect.top) + 'px';
+      fromTile.style.setProperty('--swap-x', dx);
+      fromTile.style.setProperty('--swap-y', dy);
+      toTile.style.setProperty('--swap-x', dx);
+      toTile.style.setProperty('--swap-y', dy);
+      fromTile.classList.add('trial-swap-a');
+      toTile.classList.add('trial-swap-b');
     }
 
     function startTrial() {
@@ -1752,6 +1756,7 @@
       tile.onpointerdown = event => {
         if (busy || moves === 0 || gesture || !event.isPrimary) return;
         if (event.pointerType === 'mouse' && event.button !== 0) return;
+        clearTrialSwapClasses();
         const pitch = tiles[1].getBoundingClientRect().left - tiles[0].getBoundingClientRect().left;
         gesture = {
           id: event.pointerId,
@@ -1854,7 +1859,9 @@
       if (target !== null) {
         haptic(10);
         playSwap(index, target, offset, targetOffset);
+        return;
       }
+      updateTrialGuide();
     }
 
     grid.onpointerup = event => endGesture(event, false);
