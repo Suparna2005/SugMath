@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sugar Swap</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23f0326c'/%3E%3Ccircle cx='24' cy='22' r='8' fill='%23ffffff' opacity='.65'/%3E%3C/svg%3E">
+<style>
+* { box-sizing: border-box; }
+html, body { overscroll-behavior: none; }
+body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+  font-family: "Nunito", system-ui, sans-serif; color: #362449; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(ellipse at top left, #ffe1eb, transparent 65%), #e9e1ff; }
+main { width: min(100%, 490px); padding: clamp(14px, 4vw, 26px); border-radius: 26px;
+  background: #fff9ff; box-shadow: 0 18px 60px #54367c30; }
+h1 { margin: 0; font-size: clamp(28px, 7.5vw, 46px); letter-spacing: -.06em; }
+p { margin: 6px 0 14px; }
+header, .stats { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.stats { justify-content: flex-start; margin-bottom: 12px; font-weight: 750; }
+.stats span { flex: 1; background: #f1e8ff; border-radius: 12px; padding: 10px; text-align: center; }
+button { font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.actions { display: flex; gap: 8px; flex-shrink: 0; }
+.actions button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; border: 0; border-radius: 99px;
+  padding: 8px 14px; background: #6039a0; color: white; font-weight: 700; transition: transform .1s ease, background .15s ease; }
+.actions button:active:not(:disabled) { transform: scale(.95); background: #4d2c84; }
+.actions button svg { width: 16px; height: 16px; flex-shrink: 0; }
+#board { display: grid; grid-template-columns: repeat(8, minmax(0,1fr)); gap: 4px;
+  padding: 6px; overflow: hidden; border-radius: 16px; background: #3e2855;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tile { position: relative; display: grid; place-items: center; aspect-ratio: 1; padding: 0; border: 2px solid transparent;
+  border-radius: 10px; background: #fff1ff1c; touch-action: none; user-select: none; -webkit-user-select: none;
+  transition: background .12s ease, border-color .12s ease; }
+.tile[aria-pressed="true"] { border-color: #fff; background: #fff4; }
+.tile.dragging { z-index: 3; background: #ffffff30; }
+.tile.swap-target { z-index: 2; border-color: #ffd866; background: #ffd86628; }
+button:focus-visible { outline: 2px solid #f6cb56; outline-offset: 1px; }
+.candy { width: 82%; height: 82%; display: grid; place-items: center; position: relative; pointer-events: none;
+  filter: drop-shadow(0 3px 3px #17082188); will-change: transform; }
+.candy svg { width: 100%; height: 100%; display: block; overflow: visible; }
+#status { min-height: 2.8em; margin: 12px 0 0; font-size: .92rem; }
+.actions button:disabled { opacity: .48; cursor: default; }
+.sprite-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+</style>
+</head>
+<body>
+<svg class="sprite-defs" aria-hidden="true">
+  <defs>
+    <linearGradient id="g0" x1="15%" y1="10%" x2="85%" y2="92%">
+      <stop offset="0%" stop-color="#ff9ab6"/>
+      <stop offset="52%" stop-color="#f0326c"/>
+      <stop offset="100%" stop-color="#9e003f"/>
+    </linearGradient>
+    <linearGradient id="g1" x1="15%" y1="10%" x2="85%" y2="92%">
+      <stop offset="0%" stop-color="#fff49a"/>
+      <stop offset="52%" stop-color="#ffbf22"/>
+      <stop offset="100%" stop-color="#bc5e06"/>
+    </linearGradient>
+    <linearGradient id="g2" x1="15%" y1="10%" x2="85%" y2="92%">
+      <stop offset="0%" stop-color="#b7ff6c"/>
+      <stop offset="52%" stop-color="#52c427"/>
+      <stop offset="100%" stop-color="#1e750f"/>
+    </linearGradient>
+    <linearGradient id="g3" x1="15%" y1="10%" x2="85%" y2="92%">
+      <stop offset="0%" stop-color="#a2f7ff"/>
+      <stop offset="52%" stop-color="#2592ff"/>
+      <stop offset="100%" stop-color="#153ea3"/>
+    </linearGradient>
+    <linearGradient id="g4" x1="15%" y1="10%" x2="85%" y2="92%">
+      <stop offset="0%" stop-color="#f9bcff"/>
+      <stop offset="52%" stop-color="#b346e8"/>
+      <stop offset="100%" stop-color="#610e94"/>
+    </linearGradient>
+    <symbol id="candy-0" viewBox="0 0 64 64">
+      <!-- Heart Drop -->
+      <path d="M32 56C18 45.5 8 36 8 23.5 8 14.8 14.8 8 22.8 8c4.3 0 7.6 2 9.2 4.8C33.6 10 36.9 8 41.2 8 49.2 8 56 14.8 56 23.5 56 36 46 45.5 32 56Z" fill="url(#g0)" stroke="#ffc4d6" stroke-width="1.6"/>
+      <ellipse cx="21" cy="19" rx="6.5" ry="3.8" transform="rotate(-28 21 19)" fill="#fff" opacity=".62"/>
+      <circle cx="17" cy="25" r="2.2" fill="#fff" opacity=".45"/>
+    </symbol>
+    <symbol id="candy-1" viewBox="0 0 64 64">
+      <!-- Citrus Star -->
+      <path d="M32 5l7.4 15.1 16.6 2.4-12 11.7 2.8 16.5L32 42.9 17.2 50.7 20 34.2 8 22.5l16.6-2.4Z" stroke="url(#g1)" stroke-width="5" stroke-linejoin="round" fill="url(#g1)"/>
+      <path d="M32 13l4.6 9.5 10.5 1.5-7.6 7.4 1.8 10.4L32 36.9l-9.3 4.9 1.8-10.4-7.6-7.4 10.5-1.5Z" fill="#fff7b8" opacity=".32"/>
+      <ellipse cx="27" cy="20" rx="5" ry="2.6" transform="rotate(-20 27 20)" fill="#fff" opacity=".68"/>
+    </symbol>
+    <symbol id="candy-2" viewBox="0 0 64 64">
+      <!-- Mint Clover Chew -->
+      <rect x="10" y="10" width="44" height="44" rx="14" fill="url(#g2)" stroke="#d2ff9e" stroke-width="1.6"/>
+      <path d="M32 18c4.5 0 7.5 3.2 7.5 6.8 0 3.4-2.6 5.6-4.8 7.2 2.2 1.6 4.8 3.8 4.8 7.2 0 3.6-3 6.8-7.5 6.8s-7.5-3.2-7.5-6.8c0-3.4 2.6-5.6 4.8-7.2-2.2-1.6-4.8-3.8-4.8-7.2C24.5 21.2 27.5 18 32 18Z" fill="#e9ffcf" opacity=".28"/>
+      <path d="M18 32c0-4.5 3.2-7.5 6.8-7.5 3.4 0 5.6 2.6 7.2 4.8 1.6-2.2 3.8-4.8 7.2-4.8 3.6 0 6.8 3 6.8 7.5s-3.2 7.5-6.8 7.5c-3.4 0-5.6-2.6-7.2-4.8-1.6 2.2-3.8 4.8-7.2 4.8-3.6 0-6.8-3-6.8-7.5Z" fill="#e9ffcf" opacity=".28"/>
+      <ellipse cx="22" cy="19" rx="6.5" ry="3.2" transform="rotate(-24 22 19)" fill="#fff" opacity=".58"/>
+    </symbol>
+    <symbol id="candy-3" viewBox="0 0 64 64">
+      <!-- Berry Diamond Gem -->
+      <path d="M32 6L55 24 46 54H18L9 24Z" stroke="url(#g3)" stroke-width="4" stroke-linejoin="round" fill="url(#g3)"/>
+      <path d="M32 10L49 24 32 50 15 24Z" fill="#c7fbff" opacity=".25"/>
+      <path d="M19 23h26l-13 9Z" fill="#fff" opacity=".45"/>
+      <circle cx="24" cy="18" r="2.6" fill="#fff" opacity=".7"/>
+    </symbol>
+    <symbol id="candy-4" viewBox="0 0 64 64">
+      <!-- Grape Swirl Lollipop -->
+      <circle cx="32" cy="32" r="24" fill="url(#g4)" stroke="#f6c7ff" stroke-width="1.6"/>
+      <path d="M32 32c0-3.2 2.8-5.5 6-5.5 4.8 0 8 4 8 8.5 0 6.5-5.6 11.5-12.5 11.5-8.5 0-15-6.8-15-15.2 0-9.6 7.8-16.8 17.2-16.8 7.4 0 13.5 4.2 16 10.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" opacity=".68"/>
+      <ellipse cx="23" cy="18" rx="6" ry="3" transform="rotate(-30 23 18)" fill="#fff" opacity=".5"/>
+    </symbol>
+    <symbol id="icon-undo" viewBox="0 0 24 24">
+      <path d="M9 14L4 9l5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-restart" viewBox="0 0 24 24">
+      <path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+<main>
+  <header><h1>Sugar Swap</h1><div class="actions"><button id="undo" type="button" disabled><svg aria-hidden="true"><use href="#icon-undo"/></svg>Undo</button><button id="restart" type="button"><svg aria-hidden="true"><use href="#icon-restart"/></svg>Restart</button></div></header>
+  <p>Swipe, drag, or tap two neighboring candies to swap. Match 3 or more in a row or column.</p>
+  <div class="stats"><span>Score <b id="score">0</b></span><span>Moves <b id="moves">20</b></span></div>
+  <div id="board" role="group" aria-label="Candy board"></div>
+  <p id="status" role="status"></p>
+</main>
+<script>
+const size = 8;
+const candyNames = ['Pink heart', 'Yellow star', 'Green clover', 'Blue gem', 'Purple swirl'];
+const grid = document.querySelector('#board');
+const status = document.querySelector('#status');
+const undoButton = document.querySelector('#undo');
+const restartButton = document.querySelector('#restart');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let board, score, moves, selected, previousTurn, gesture;
+let busy = false;
+const randomCandy = () => Math.floor(Math.random() * candyNames.length);
+
+function matches() {
+  const found = new Set();
+  for (let index = 0; index < board.length; index++) {
+    const col = index % size;
+    if (col < size - 2 && board[index] === board[index + 1] && board[index] === board[index + 2]) {
+      [index, index + 1, index + 2].forEach(cell => found.add(cell));
+    }
+    if (index + 2 * size < board.length && board[index] === board[index + size] && board[index] === board[index + 2 * size]) {
+      [index, index + size, index + 2 * size].forEach(cell => found.add(cell));
+    }
+  }
+  return found;
+}
+
+function swap(first, second) {
+  [board[first], board[second]] = [board[second], board[first]];
+}
+
+function findMove() {
+  for (let index = 0; index < board.length; index++) {
+    const neighbors = [];
+    if (index % size < size - 1) neighbors.push(index + 1);
+    if (index + size < board.length) neighbors.push(index + size);
+    for (const neighbor of neighbors) {
+      swap(index, neighbor);
+      const valid = matches().size > 0;
+      swap(index, neighbor);
+      if (valid) return [index, neighbor];
+    }
+  }
+  return null;
+}
+
+function newBoard() {
+  do {
+    board = [];
+    for (let index = 0; index < size * size; index++) {
+      let candy;
+      do {
+        candy = randomCandy();
+      } while (
+        (index % size >= 2 && candy === board[index - 1] && candy === board[index - 2]) ||
+        (index >= 2 * size && candy === board[index - size] && candy === board[index - 2 * size])
+      );
+      board.push(candy);
+    }
+  } while (!findMove());
+}
+
+function refill(cleared) {
+  const drops = [];
+  for (let col = 0; col < size; col++) {
+    let writeRow = size - 1;
+    for (let row = size - 1; row >= 0; row--) {
+      const index = row * size + col;
+      if (cleared.has(index)) continue;
+      const destination = writeRow * size + col;
+      board[destination] = board[index];
+      if (writeRow > row) drops.push([destination, writeRow - row]);
+      writeRow--;
+    }
+    const newCount = writeRow + 1;
+    while (writeRow >= 0) {
+      const destination = writeRow-- * size + col;
+      board[destination] = randomCandy();
+      drops.push([destination, newCount]);
+    }
+  }
+  return drops;
+}
+
+function haptic(pattern) {
+  if (navigator.vibrate) navigator.vibrate(pattern);
+}
+
+function animateCandy(index, frames, duration, easing) {
+  if (reducedMotion.matches) return Promise.resolve();
+  return tiles[index].firstChild.animate(frames, {duration, easing}).finished;
+}
+
+function animateSwap(first, second, startFirst = [0, 0], startSecond = [0, 0]) {
+  const from = tiles[first].getBoundingClientRect();
+  const to = tiles[second].getBoundingClientRect();
+  const dx = to.left - from.left;
+  const dy = to.top - from.top;
+  return Promise.all([
+    [first, startFirst[0], startFirst[1], dx, dy],
+    [second, startSecond[0], startSecond[1], -dx, -dy]
+  ].map(([index, sx, sy, x, y]) =>
+    animateCandy(index, [
+      {transform: 'translate(' + sx + 'px,' + sy + 'px)'},
+      {transform: 'translate(' + x + 'px,' + y + 'px)'}
+    ], 155, 'ease-in-out')
+  ));
+}
+
+async function choose(index) {
+  if (busy || moves === 0) return;
+  const first = selected;
+  const adjacent = first !== null && (
+    Math.abs(first - index) === size ||
+    (Math.floor(first / size) === Math.floor(index / size) && Math.abs(first - index) === 1)
+  );
+  if (!adjacent) {
+    selected = first === index ? null : index;
+    status.textContent = selected === null ? 'Choose a candy.' : 'Choose a neighboring candy.';
+    render();
+    return;
+  }
+
+  await playSwap(first, index);
+}
+
+async function playSwap(first, index, startFirst, startSecond) {
+  busy = true;
+  selected = null;
+  render();
+  const snapshot = {board: board.slice(), score, moves};
+  await animateSwap(first, index, startFirst, startSecond);
+  swap(first, index);
+  let cleared = matches();
+  render();
+  if (cleared.size === 0) {
+    haptic([18, 30, 18]);
+    await animateSwap(first, index);
+    swap(first, index);
+    status.textContent = 'That swap made no match. Try another pair.';
+    busy = false;
+    render();
+    return;
+  }
+
+  previousTurn = snapshot;
+  moves--;
+  const previousScore = score;
+  while (cleared.size > 0) {
+    haptic(16);
+    score += cleared.size * 10;
+    await Promise.all([...cleared].map(index => animateCandy(index, [
+      {transform: 'scale(1)', opacity: 1},
+      {transform: 'scale(1.22)', filter: 'brightness(1.55)', opacity: 1, offset: .35},
+      {transform: 'scale(.12)', opacity: 0}
+    ], 225, 'ease-out')));
+    const drops = refill(cleared);
+    render();
+    const pitch = tiles[size].getBoundingClientRect().top - tiles[0].getBoundingClientRect().top;
+    await Promise.all(drops.map(([index, rows]) => animateCandy(index, [
+      {transform: 'translateY(-' + (rows * pitch) + 'px)', opacity: .25},
+      {transform: 'translateY(0)', opacity: 1}
+    ], 230, 'cubic-bezier(.3,.05,.6,1)')));
+    cleared = matches();
+  }
+  if (moves === 0) {
+    status.textContent = 'Game over! Final score: ' + score + '.';
+  } else if (!findMove()) {
+    newBoard();
+    status.textContent = 'No swaps left on that board. Fresh candies added!';
+  } else {
+    status.textContent = '+' + (score - previousScore) + ' points';
+  }
+  busy = false;
+  render();
+}
+
+function render() {
+  undoButton.disabled = busy || !previousTurn;
+  restartButton.disabled = busy;
+  document.querySelector('#score').textContent = score;
+  document.querySelector('#moves').textContent = moves;
+  // Reuse buttons so keyboard focus stays on the selected cell.
+  tiles.forEach((tile, index) => {
+    const kind = board[index];
+    tile.firstChild.dataset.kind = kind;
+    tile.firstChild.firstChild.firstChild.setAttribute('href', '#candy-' + kind);
+    tile.setAttribute('aria-label', candyNames[kind] + ', row ' +
+      (Math.floor(index / size) + 1) + ', column ' + (index % size + 1));
+    tile.setAttribute('aria-pressed', selected === index);
+    tile.setAttribute('aria-disabled', busy || moves === 0);
+  });
+}
+
+function reset() {
+  if (busy) return;
+  previousTurn = null;
+  newBoard();
+  score = 0;
+  moves = 20;
+  selected = null;
+  status.textContent = 'Choose a candy to start.';
+  render();
+}
+
+const svgNS = 'http://www.w3.org/2000/svg';
+const tiles = Array.from({length: size * size}, (_, index) => {
+  const tile = document.createElement('button');
+  tile.className = 'tile';
+  tile.type = 'button';
+  tile.onclick = event => {
+    if (event.detail === 0) choose(index);
+  };
+  tile.onpointerdown = event => {
+    if (busy || moves === 0 || gesture || !event.isPrimary) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const pitch = tiles[1].getBoundingClientRect().left - tiles[0].getBoundingClientRect().left;
+    gesture = {
+      id: event.pointerId,
+      index,
+      x: event.clientX,
+      y: event.clientY,
+      pitch,
+      target: null,
+      offset: [0, 0],
+      targetOffset: [0, 0]
+    };
+    tile.classList.add('dragging');
+    tile.setPointerCapture(event.pointerId);
+  };
+  const candy = document.createElement('span');
+  candy.className = 'candy';
+  candy.setAttribute('aria-hidden', 'true');
+  const icon = document.createElementNS(svgNS, 'svg');
+  icon.setAttribute('viewBox', '0 0 64 64');
+  const use = document.createElementNS(svgNS, 'use');
+  use.setAttribute('href', '#candy-0');
+  icon.append(use);
+  candy.append(icon);
+  tile.append(candy);
+  grid.append(tile);
+  return tile;
+});
+
+function clearDragVisuals() {
+  if (!gesture) return;
+  tiles[gesture.index].classList.remove('dragging');
+  tiles[gesture.index].firstChild.style.transform = '';
+  if (gesture.target !== null) {
+    tiles[gesture.target].classList.remove('swap-target');
+    tiles[gesture.target].firstChild.style.transform = '';
+  }
+}
+
+function computeDrag(dx, dy) {
+  const horizontal = Math.abs(dx) >= Math.abs(dy);
+  const step = Math.sign(horizontal ? dx : dy);
+  const row = Math.floor(gesture.index / size) + (horizontal ? 0 : step);
+  const col = gesture.index % size + (horizontal ? step : 0);
+  const inBounds = step !== 0 && row >= 0 && row < size && col >= 0 && col < size;
+  const target = inBounds ? row * size + col : null;
+  const maxTravel = inBounds ? gesture.pitch : gesture.pitch * 0.22;
+  const travel = Math.min(Math.abs(horizontal ? dx : dy), maxTravel) * step;
+  const offset = horizontal ? [travel, 0] : [0, travel];
+  const targetOffset = inBounds ? [offset[0] * -0.45, offset[1] * -0.45] : [0, 0];
+  return {target, offset, targetOffset, distance: Math.abs(travel)};
+}
+
+grid.onpointermove = event => {
+  if (!gesture || gesture.id !== event.pointerId) return;
+  const dx = event.clientX - gesture.x;
+  const dy = event.clientY - gesture.y;
+  if (Math.hypot(dx, dy) < 6) return;
+
+  if (gesture.target !== null) {
+    tiles[gesture.target].classList.remove('swap-target');
+    tiles[gesture.target].firstChild.style.transform = '';
+  }
+
+  const {target, offset, targetOffset, distance} = computeDrag(dx, dy);
+  gesture.target = target;
+  gesture.offset = offset;
+  gesture.targetOffset = targetOffset;
+  tiles[gesture.index].firstChild.style.transform =
+    'translate(' + offset[0] + 'px,' + offset[1] + 'px) scale(1.06)';
+  if (target !== null) {
+    tiles[target].classList.add('swap-target');
+    tiles[target].firstChild.style.transform =
+      'translate(' + targetOffset[0] + 'px,' + targetOffset[1] + 'px)';
+  }
+
+  // Trigger swap as soon as finger/pointer drags clearly into neighboring cell.
+  if (target !== null && distance >= Math.max(18, gesture.pitch * 0.48)) {
+    const {index} = gesture;
+    clearDragVisuals();
+    gesture = null;
+    try { tiles[index].releasePointerCapture(event.pointerId); } catch {}
+    haptic(10);
+    playSwap(index, target, offset, targetOffset);
+  }
+};
+
+function endGesture(event, cancelled = false) {
+  if (gesture?.id !== event.pointerId) return;
+  const {index, x, y} = gesture;
+  clearDragVisuals();
+  const dx = event.clientX - x;
+  const dy = event.clientY - y;
+  const {target, offset, targetOffset} = computeDrag(dx, dy);
+  gesture = null;
+  if (cancelled || busy || moves === 0) return;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 14) {
+    haptic(6);
+    choose(index);
+    return;
+  }
+  if (target !== null) {
+    haptic(10);
+    playSwap(index, target, offset, targetOffset);
+  }
+}
+
+grid.onpointerup = event => endGesture(event, false);
+grid.onpointercancel = event => endGesture(event, true);
+grid.onlostpointercapture = event => endGesture(event, true);
+undoButton.onclick = () => {
+  if (busy || !previousTurn) return;
+  ({board, score, moves} = previousTurn);
+  previousTurn = null;
+  selected = null;
+  status.textContent = 'Last move undone.';
+  render();
+};
+restartButton.onclick = reset;
+reset();
+</script>
+</body>
+</html>
