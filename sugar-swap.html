@@ -9,11 +9,11 @@
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23f0326c'/%3E%3Ccircle cx='24' cy='22' r='8' fill='%23ffffff' opacity='.65'/%3E%3C/svg%3E">
   <style>
     :root {
-      --ink: #331e4d;
-      --ink-soft: #684b8e;
-      --surface: rgba(255, 250, 255, 0.88);
-      --card-bg: #f3ebff;
-      --accent: #6b38b5;
+      --ink: #f3ecff;
+      --ink-soft: #ae9ad4;
+      --surface: rgba(15, 9, 26, 0.94);
+      --card-bg: #19102c;
+      --accent: #8b5cf6;
       --gold: #ffd447;
     }
 
@@ -37,10 +37,10 @@
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
       background:
-        radial-gradient(circle at 12% 16%, rgba(255, 173, 214, 0.72), transparent 42%),
-        radial-gradient(circle at 88% 18%, rgba(162, 232, 255, 0.68), transparent 44%),
-        radial-gradient(circle at 75% 88%, rgba(255, 224, 138, 0.62), transparent 48%),
-        linear-gradient(145deg, #efe4ff 0%, #fde6f4 52%, #e6eeff 100%);
+        radial-gradient(circle at 12% 16%, rgba(168, 42, 118, 0.26), transparent 44%),
+        radial-gradient(circle at 88% 18%, rgba(36, 118, 196, 0.22), transparent 46%),
+        radial-gradient(circle at 75% 88%, rgba(124, 58, 237, 0.2), transparent 50%),
+        linear-gradient(155deg, #05020b 0%, #0d061a 52%, #040208 100%);
       overflow-x: hidden;
     }
 
@@ -55,8 +55,8 @@
     .bg-orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(2px);
-      opacity: 0.28;
+      filter: blur(18px);
+      opacity: 0.16;
       animation: floatOrb 16s ease-in-out infinite alternate;
     }
 
@@ -112,22 +112,17 @@
     .app-shell {
       position: relative;
       z-index: 1;
-      width: min(100%, 920px);
-      display: grid;
-      grid-template-columns: minmax(0, 470px) minmax(0, 340px);
-      gap: 18px;
-      align-items: start;
-      justify-content: center;
+      width: min(100%, 490px);
     }
 
     .panel {
       background: var(--surface);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      border: 1.5px solid rgba(182, 146, 255, 0.16);
       border-radius: 28px;
       padding: clamp(14px, 3.6vw, 22px);
-      box-shadow: 0 22px 60px rgba(72, 37, 118, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     header {
@@ -161,7 +156,7 @@
       font-weight: 900;
       letter-spacing: -0.04em;
       line-height: 1.05;
-      background: linear-gradient(135deg, #4b1d82 0%, #9b36b8 52%, #f0326c 100%);
+      background: linear-gradient(135deg, #ff7ab8 0%, #c084fc 52%, #67e8f9 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
@@ -182,8 +177,8 @@
       min-height: 34px;
       padding: 4px 12px;
       border-radius: 99px;
-      border: 1px solid rgba(107, 56, 181, 0.18);
-      background: rgba(243, 235, 255, 0.9);
+      border: 1px solid rgba(182, 146, 255, 0.2);
+      background: var(--card-bg);
       color: var(--ink);
       font-size: 0.84rem;
       font-weight: 750;
@@ -213,7 +208,7 @@
       padding: 4px 10px;
       border-radius: 99px;
       border: 1.5px solid var(--accent);
-      background: #fff;
+      background: #0d0718;
       font: inherit;
       font-size: 0.84rem;
       font-weight: 700;
@@ -244,15 +239,15 @@
       gap: 5px;
       padding: 5px 10px;
       border-radius: 99px;
-      background: #edf9f0;
-      color: #1c6b34;
+      background: rgba(34, 197, 94, 0.16);
+      color: #6ee7b7;
       font-size: 0.74rem;
       font-weight: 800;
     }
 
     .db-badge.offline {
-      background: #fff3e6;
-      color: #9a5209;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
     }
 
     .db-dot {
@@ -311,7 +306,7 @@
       border-radius: 99px;
       padding: 6px 8px;
       background: transparent;
-      color: #543782;
+      color: var(--ink-soft);
       font-weight: 800;
       font-size: 0.88rem;
       transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
@@ -371,22 +366,22 @@
     }
 
     .stat-card.goal-met {
-      background: linear-gradient(135deg, #dcfbe5, #c8f5d7);
-      color: #18692f;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
     }
 
     .stat-card.goal-met b {
-      color: #114e22;
+      color: #a7f3d0;
     }
 
     .stat-card.low-moves {
-      background: #ffe3e9;
-      color: #a11c3a;
+      background: rgba(244, 63, 94, 0.22);
+      color: #fda4af;
       animation: lowPulse 1s ease-in-out infinite;
     }
 
     .stat-card.low-moves b {
-      color: #8c0f2c;
+      color: #fecdd3;
     }
 
     @keyframes lowPulse {
@@ -404,7 +399,7 @@
     .progress-track {
       height: 8px;
       border-radius: 99px;
-      background: rgba(107, 56, 181, 0.12);
+      background: rgba(182, 146, 255, 0.14);
       overflow: hidden;
       margin-bottom: 10px;
     }
@@ -429,11 +424,11 @@
       margin-bottom: 10px;
       padding: 7px 9px 7px 13px;
       border-radius: 14px;
-      background: linear-gradient(135deg, #fff5d4, #ffe7f5);
-      border: 1px solid #f4cc68;
+      background: linear-gradient(135deg, rgba(255, 209, 71, 0.14), rgba(192, 132, 252, 0.14));
+      border: 1px solid rgba(255, 212, 71, 0.42);
       font-size: 0.85rem;
       font-weight: 750;
-      color: #4b2770;
+      color: #fde68a;
     }
 
     #trial-bar[hidden] {
@@ -463,8 +458,9 @@
       padding: 7px;
       overflow: hidden;
       border-radius: 18px;
-      background: linear-gradient(160deg, #3c225a 0%, #2b1745 100%);
-      box-shadow: inset 0 4px 14px rgba(15, 4, 28, 0.45);
+      background: linear-gradient(160deg, #0b0616 0%, #07030f 100%);
+      border: 1px solid rgba(182, 146, 255, 0.14);
+      box-shadow: inset 0 4px 18px rgba(0, 0, 0, 0.75);
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
@@ -479,7 +475,7 @@
       padding: 0;
       border: 2px solid transparent;
       border-radius: 11px;
-      background: rgba(255, 240, 255, 0.08);
+      background: rgba(255, 255, 255, 0.045);
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
@@ -664,11 +660,12 @@
 
     .modal-card {
       width: min(100%, 300px);
-      background: #fffaff;
+      background: #160d28;
+      border: 1px solid rgba(182, 146, 255, 0.24);
       border-radius: 22px;
       padding: 20px 18px;
       text-align: center;
-      box-shadow: 0 20px 45px rgba(20, 6, 38, 0.45);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.72);
       animation: modalIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -740,7 +737,8 @@
 
     .actions button.secondary {
       background: var(--card-bg);
-      color: #4b2d7a;
+      color: var(--ink);
+      border: 1px solid rgba(182, 146, 255, 0.18);
     }
 
     .actions button:active:not(:disabled) {
@@ -768,10 +766,16 @@
       color: var(--ink-soft);
     }
 
-    /* Right Side Panel: Profile & Live SQLite Leaderboard */
-    .side-panel h2 {
-      margin: 0 0 10px;
-      font-size: 1.08rem;
+    /* Embedded Stats & Leaderboard inside the same box */
+    .board-records {
+      margin-top: 12px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(182, 146, 255, 0.14);
+    }
+
+    .board-records h2 {
+      margin: 0 0 8px;
+      font-size: 0.96rem;
       font-weight: 850;
       display: flex;
       align-items: center;
@@ -783,8 +787,8 @@
       padding: 3px 10px;
       border-radius: 99px;
       background: var(--card-bg);
-      color: var(--accent);
-      font-size: 0.74rem;
+      color: #c4b5fd;
+      font-size: 0.72rem;
       font-weight: 800;
       text-transform: capitalize;
     }
@@ -793,13 +797,13 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
 
     .profile-stat {
       background: var(--card-bg);
       border-radius: 14px;
-      padding: 9px 6px;
+      padding: 8px 6px;
       text-align: center;
       font-size: 0.72rem;
       font-weight: 750;
@@ -809,7 +813,7 @@
     .profile-stat b {
       display: block;
       margin-top: 2px;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       color: var(--ink);
     }
 
@@ -819,7 +823,7 @@
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
     }
 
     .lb-row {
@@ -827,16 +831,16 @@
       grid-template-columns: 28px minmax(0, 1fr) auto;
       align-items: center;
       gap: 8px;
-      padding: 8px 10px;
-      border-radius: 14px;
-      background: rgba(243, 235, 255, 0.7);
-      font-size: 0.86rem;
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: var(--card-bg);
+      font-size: 0.84rem;
       font-weight: 750;
     }
 
     .lb-row.me {
-      background: linear-gradient(135deg, rgba(255, 238, 179, 0.55), rgba(243, 218, 255, 0.75));
-      border: 1px solid rgba(107, 56, 181, 0.25);
+      background: linear-gradient(135deg, rgba(255, 212, 71, 0.14), rgba(139, 92, 246, 0.22));
+      border: 1px solid rgba(255, 212, 71, 0.35);
     }
 
     .lb-rank {
@@ -845,24 +849,24 @@
       display: grid;
       place-items: center;
       border-radius: 50%;
-      background: rgba(107, 56, 181, 0.14);
-      font-size: 0.76rem;
+      background: rgba(182, 146, 255, 0.16);
+      font-size: 0.75rem;
       font-weight: 850;
     }
 
     .lb-rank.r1 {
       background: #ffd84d;
-      color: #5c3a00;
+      color: #3d2400;
     }
 
     .lb-rank.r2 {
-      background: #dce4f0;
-      color: #394860;
+      background: #cbd5e1;
+      color: #1e293b;
     }
 
     .lb-rank.r3 {
-      background: #f2be8d;
-      color: #5e2c04;
+      background: #f59e6b;
+      color: #421a03;
     }
 
     .lb-name {
@@ -883,17 +887,17 @@
       font-size: 0.72rem;
       padding: 2px 6px;
       border-radius: 99px;
-      background: rgba(107, 56, 181, 0.12);
-      color: var(--accent);
+      background: rgba(139, 92, 246, 0.24);
+      color: #d8b4fe;
     }
 
     .lb-empty {
       margin: 6px 0 0;
-      padding: 18px 12px;
-      border-radius: 14px;
-      background: rgba(243, 235, 255, 0.55);
+      padding: 14px 12px;
+      border-radius: 12px;
+      background: var(--card-bg);
       text-align: center;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
       color: var(--ink-soft);
     }
@@ -904,12 +908,6 @@
       height: 0;
       overflow: hidden;
       pointer-events: none;
-    }
-
-    @media (max-width: 859px) {
-      .app-shell {
-        grid-template-columns: minmax(0, 480px);
-      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -966,11 +964,11 @@
       </linearGradient>
 
       <symbol id="candy-0" viewBox="0 0 64 64">
-        <path
-          d="M32 56C18 45.5 8 36 8 23.5 8 14.8 14.8 8 22.8 8c4.3 0 7.6 2 9.2 4.8C33.6 10 36.9 8 41.2 8 49.2 8 56 14.8 56 23.5 56 36 46 45.5 32 56Z"
-          fill="url(#g0)" stroke="#ffc4d6" stroke-width="1.6" />
-        <ellipse cx="21" cy="19" rx="6.5" ry="3.8" transform="rotate(-28 21 19)" fill="#fff" opacity=".62" />
-        <circle cx="17" cy="25" r="2.2" fill="#fff" opacity=".45" />
+        <!-- Pink Berry Bonbon (no heart shape) -->
+        <rect x="8" y="13" width="48" height="38" rx="19" fill="url(#g0)" stroke="#ffc4d6" stroke-width="1.8" />
+        <path d="M18 16l-5 32M32 14l-5 36M46 16l-5 32" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".24" />
+        <ellipse cx="22" cy="22" rx="8" ry="3.6" transform="rotate(-18 22 22)" fill="#fff" opacity=".62" />
+        <circle cx="17" cy="28" r="2.2" fill="#fff" opacity=".45" />
       </symbol>
       <symbol id="candy-1" viewBox="0 0 64 64">
         <path d="M32 5l7.4 15.1 16.6 2.4-12 11.7 2.8 16.5L32 42.9 17.2 50.7 20 34.2 8 22.5l16.6-2.4Z" stroke="url(#g1)"
@@ -1127,19 +1125,19 @@
           </svg>Trial</button>
       </div>
       <p id="status" role="status"></p>
-    </main>
 
-    <aside class="panel side-panel" aria-label="Player stats and leaderboard">
-      <h2>Your Stats <span id="stats-mode-chip" class="mode-chip">Moderate</span></h2>
-      <div class="profile-grid">
-        <div class="profile-stat">Best<b id="best-score">0</b></div>
-        <div class="profile-stat">Games<b id="games-played">0</b></div>
-        <div class="profile-stat">Top Combo<b id="best-combo">x1</b></div>
-      </div>
-      <h2>Leaderboard <span id="lb-count" class="mode-chip">Top 8</span></h2>
-      <ol id="leaderboard-list" class="lb-list"></ol>
-      <p id="leaderboard-empty" class="lb-empty" hidden>Finish a round to claim the #1 spot!</p>
-    </aside>
+      <section class="board-records" aria-label="Player stats and leaderboard">
+        <h2>Your Stats <span id="stats-mode-chip" class="mode-chip">Moderate</span></h2>
+        <div class="profile-grid">
+          <div class="profile-stat">Best<b id="best-score">0</b></div>
+          <div class="profile-stat">Games<b id="games-played">0</b></div>
+          <div class="profile-stat">Top Combo<b id="best-combo">x1</b></div>
+        </div>
+        <h2>Leaderboard <span id="lb-count" class="mode-chip">Top 8</span></h2>
+        <ol id="leaderboard-list" class="lb-list"></ol>
+        <p id="leaderboard-empty" class="lb-empty" hidden>Finish a round to claim the #1 spot!</p>
+      </section>
+    </main>
   </div>
 
   <script>
@@ -1149,7 +1147,7 @@
       moderate: { label: 'Moderate', candies: 5, moves: 20, goal: 900 },
       hard: { label: 'Hard', candies: 6, moves: 15, goal: 1000 }
     };
-    const candyNames = ['Pink heart', 'Yellow star', 'Green clover', 'Blue gem', 'Purple swirl', 'Orange sun'];
+    const candyNames = ['Pink bonbon', 'Yellow star', 'Green clover', 'Blue gem', 'Purple swirl', 'Orange sun'];
     const sparkColors = ['#ff5f9e', '#ffd447', '#5ce052', '#4db8ff', '#cc6eff', '#ff8243'];
 
     const grid = document.querySelector('#board');
