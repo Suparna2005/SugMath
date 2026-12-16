@@ -162,122 +162,6 @@
       color: transparent;
     }
 
-    .top-meta {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .player-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 34px;
-      padding: 4px 12px;
-      border-radius: 99px;
-      border: 1px solid rgba(182, 146, 255, 0.2);
-      background: var(--card-bg);
-      color: var(--ink);
-      font-size: 0.84rem;
-      font-weight: 750;
-      max-width: 62%;
-    }
-
-    .player-pill span {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .player-form {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .player-form[hidden],
-    .player-pill[hidden] {
-      display: none;
-    }
-
-    .player-form input {
-      width: 120px;
-      min-height: 32px;
-      padding: 4px 10px;
-      border-radius: 99px;
-      border: 1.5px solid var(--accent);
-      background: #0d0718;
-      font: inherit;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--ink);
-      outline: none;
-    }
-
-    .player-form button {
-      min-height: 32px;
-      padding: 4px 10px;
-      border: 0;
-      border-radius: 99px;
-      background: var(--accent);
-      color: #fff;
-      font-size: 0.78rem;
-      font-weight: 750;
-    }
-
-    .meta-right {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .db-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 10px;
-      border-radius: 99px;
-      background: rgba(34, 197, 94, 0.16);
-      color: #6ee7b7;
-      font-size: 0.74rem;
-      font-weight: 800;
-    }
-
-    .db-badge.offline {
-      background: rgba(245, 158, 11, 0.16);
-      color: #fcd34d;
-    }
-
-    .db-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-
-    .icon-btn {
-      width: 34px;
-      height: 34px;
-      display: grid;
-      place-items: center;
-      border: 0;
-      border-radius: 50%;
-      background: var(--card-bg);
-      color: var(--ink);
-      transition: transform 0.1s ease, background 0.15s ease;
-    }
-
-    .icon-btn:active {
-      transform: scale(0.92);
-    }
-
-    .icon-btn svg {
-      width: 17px;
-      height: 17px;
-    }
-
     button {
       font: inherit;
       cursor: pointer;
@@ -763,142 +647,6 @@
       color: var(--ink-soft);
     }
 
-    /* Embedded Stats & Leaderboard inside the same box */
-    .board-records {
-      margin-top: 12px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(182, 146, 255, 0.14);
-    }
-
-    .board-records h2 {
-      margin: 0 0 8px;
-      font-size: 0.96rem;
-      font-weight: 850;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .mode-chip {
-      padding: 3px 10px;
-      border-radius: 99px;
-      background: var(--card-bg);
-      color: #c4b5fd;
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-transform: capitalize;
-    }
-
-    .profile-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .profile-stat {
-      background: var(--card-bg);
-      border-radius: 14px;
-      padding: 8px 6px;
-      text-align: center;
-      font-size: 0.72rem;
-      font-weight: 750;
-      color: var(--ink-soft);
-    }
-
-    .profile-stat b {
-      display: block;
-      margin-top: 2px;
-      font-size: 1.02rem;
-      color: var(--ink);
-    }
-
-    .lb-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .lb-row {
-      display: grid;
-      grid-template-columns: 28px minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 10px;
-      border-radius: 12px;
-      background: var(--card-bg);
-      font-size: 0.84rem;
-      font-weight: 750;
-    }
-
-    .lb-row.me {
-      background: linear-gradient(135deg, rgba(255, 212, 71, 0.14), rgba(139, 92, 246, 0.22));
-      border: 1px solid rgba(255, 212, 71, 0.35);
-    }
-
-    .lb-rank {
-      width: 24px;
-      height: 24px;
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-      background: rgba(182, 146, 255, 0.16);
-      font-size: 0.75rem;
-      font-weight: 850;
-    }
-
-    .lb-rank.r1 {
-      background: #ffd84d;
-      color: #3d2400;
-    }
-
-    .lb-rank.r2 {
-      background: #cbd5e1;
-      color: #1e293b;
-    }
-
-    .lb-rank.r3 {
-      background: #f59e6b;
-      color: #421a03;
-    }
-
-    .lb-name {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .lb-meta {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 850;
-      color: var(--ink);
-    }
-
-    .lb-combo {
-      font-size: 0.72rem;
-      padding: 2px 6px;
-      border-radius: 99px;
-      background: rgba(139, 92, 246, 0.24);
-      color: #d8b4fe;
-    }
-
-    .lb-empty {
-      margin: 6px 0 0;
-      padding: 14px 12px;
-      border-radius: 12px;
-      background: var(--card-bg);
-      text-align: center;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--ink-soft);
-    }
-
     .sprite-defs {
       position: absolute;
       width: 0;
@@ -1024,19 +772,6 @@
         <path d="M9.8 9.2a2.5 2.5 0 0 1 4.6 1.2c0 1.6-2.4 2.1-2.4 3.6M12 17.2h.01" fill="none" stroke="currentColor"
           stroke-width="2.4" stroke-linecap="round" />
       </symbol>
-      <symbol id="icon-sound-on" viewBox="0 0 24 24">
-        <path d="M11 5L6 9H3v6h3l5 4V5z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" />
-        <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.1"
-          stroke-linecap="round" />
-      </symbol>
-      <symbol id="icon-sound-off" viewBox="0 0 24 24">
-        <path d="M11 5L6 9H3v6h3l5 4V5zM22 9l-6 6M16 9l6 6" fill="none" stroke="currentColor" stroke-width="2.1"
-          stroke-linecap="round" stroke-linejoin="round" />
-      </symbol>
-      <symbol id="icon-edit" viewBox="0 0 24 24">
-        <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" />
-      </symbol>
     </defs>
   </svg>
 
@@ -1048,27 +783,6 @@
             <use href="#candy-0" />
           </svg>
           <h1>Sugar Swap</h1>
-        </div>
-        <div class="top-meta">
-          <button id="player-pill" class="player-pill" type="button" title="Change player name">
-            <span id="player-label">Player</span>
-            <svg width="13" height="13" aria-hidden="true">
-              <use href="#icon-edit" />
-            </svg>
-          </button>
-          <form id="player-form" class="player-form" hidden>
-            <input id="player-input" type="text" maxlength="20" aria-label="Player name" placeholder="Your name">
-            <button type="submit">Save</button>
-          </form>
-          <div class="meta-right">
-            <span id="db-badge" class="db-badge offline"><span class="db-dot"></span><span
-                id="db-text">Local</span></span>
-            <button id="sound-btn" class="icon-btn" type="button" aria-label="Toggle sound" aria-pressed="true">
-              <svg aria-hidden="true">
-                <use id="sound-icon" href="#icon-sound-on" />
-              </svg>
-            </button>
-          </div>
         </div>
       </header>
 
@@ -1118,18 +832,6 @@
           </svg>Trial</button>
       </div>
       <p id="status" role="status"></p>
-
-      <section class="board-records" aria-label="Player stats and leaderboard">
-        <h2>Your Stats <span id="stats-mode-chip" class="mode-chip">Moderate</span></h2>
-        <div class="profile-grid">
-          <div class="profile-stat">Best<b id="best-score">0</b></div>
-          <div class="profile-stat">Games<b id="games-played">0</b></div>
-          <div class="profile-stat">Top Combo<b id="best-combo">x1</b></div>
-        </div>
-        <h2>Leaderboard <span id="lb-count" class="mode-chip">Top 8</span></h2>
-        <ol id="leaderboard-list" class="lb-list"></ol>
-        <p id="leaderboard-empty" class="lb-empty" hidden>Finish a round to claim the #1 spot!</p>
-      </section>
     </main>
   </div>
 
@@ -1162,32 +864,10 @@
     const modalSummary = document.querySelector('#modal-summary');
     const modalReplay = document.querySelector('#modal-replay');
 
-    const playerPill = document.querySelector('#player-pill');
-    const playerLabel = document.querySelector('#player-label');
-    const playerForm = document.querySelector('#player-form');
-    const playerInput = document.querySelector('#player-input');
-    const dbBadge = document.querySelector('#db-badge');
-    const dbText = document.querySelector('#db-text');
-    const soundBtn = document.querySelector('#sound-btn');
-    const soundIcon = document.querySelector('#sound-icon');
-    const statsModeChip = document.querySelector('#stats-mode-chip');
-    const bestScoreEl = document.querySelector('#best-score');
-    const gamesPlayedEl = document.querySelector('#games-played');
-    const bestComboEl = document.querySelector('#best-combo');
-    const lbList = document.querySelector('#leaderboard-list');
-    const lbEmpty = document.querySelector('#leaderboard-empty');
-
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const TRIAL_KEY = 'sugarSwapTrialSeen';
-    const NAME_KEY = 'sugarSwapPlayerName';
-    const SOUND_KEY = 'sugarSwapSound';
-    const LOCAL_STATS_KEY = 'sugarSwapLocalStats';
 
     let currentMode = 'moderate';
-    let playerName = loadStore(NAME_KEY) || 'Player';
-    let soundOn = loadStore(SOUND_KEY) !== '0';
-    let serverOnline = false;
-    let profile = loadLocalProfile();
     let board, score, moves, selected, previousTurn, gesture;
     let roundBestCombo = 1;
     let trialStep = 0;
@@ -1203,26 +883,9 @@
       try { localStorage.setItem(key, value); } catch { }
     }
 
-    function loadLocalProfile() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(LOCAL_STATS_KEY) || '{}');
-        return {
-          name: playerName,
-          games_played: parsed.games_played || 0,
-          best_easy: parsed.best_easy || 0,
-          best_moderate: parsed.best_moderate || 0,
-          best_hard: parsed.best_hard || 0,
-          best_combo: parsed.best_combo || 1
-        };
-      } catch {
-        return { name: playerName, games_played: 0, best_easy: 0, best_moderate: 0, best_hard: 0, best_combo: 1 };
-      }
-    }
-
     const randomCandy = () => Math.floor(Math.random() * MODES[currentMode].candies);
 
     function playTone(freq, duration = 0.09, type = 'sine', gain = 0.08, delay = 0) {
-      if (!soundOn) return;
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
       try {
@@ -1579,94 +1242,13 @@
       status.textContent = message;
     }
 
-    function renderProfileAndBoard() {
-      playerLabel.textContent = playerName;
-      statsModeChip.textContent = MODES[currentMode].label;
-      const bestKey = 'best_' + currentMode;
-      bestScoreEl.textContent = profile[bestKey] || 0;
-      gamesPlayedEl.textContent = profile.games_played || 0;
-      bestComboEl.textContent = 'x' + (profile.best_combo || 1);
-      soundBtn.setAttribute('aria-pressed', soundOn);
-      soundIcon.setAttribute('href', soundOn ? '#icon-sound-on' : '#icon-sound-off');
-      dbBadge.classList.toggle('offline', !serverOnline);
-      dbText.textContent = serverOnline ? 'Live DB' : 'Local';
-    }
-
-    function renderLeaderboard(entries) {
-      lbList.replaceChildren();
-      lbEmpty.hidden = entries.length > 0;
-      entries.forEach((entry, i) => {
-        const li = document.createElement('li');
-        li.className = entry.name === playerName ? 'lb-row me' : 'lb-row';
-        const rank = document.createElement('span');
-        rank.className = 'lb-rank' + (i < 3 ? ' r' + (i + 1) : '');
-        rank.textContent = String(i + 1);
-        const name = document.createElement('span');
-        name.className = 'lb-name';
-        name.textContent = entry.name;
-        const meta = document.createElement('span');
-        meta.className = 'lb-meta';
-        if (entry.combo > 1) {
-          const combo = document.createElement('span');
-          combo.className = 'lb-combo';
-          combo.textContent = 'x' + entry.combo;
-          meta.append(combo);
-        }
-        const pts = document.createElement('span');
-        pts.textContent = entry.score + (entry.won ? ' ★' : '');
-        meta.append(pts);
-        li.append(rank, name, meta);
-        lbList.append(li);
-      });
-    }
-
-    async function syncSession() {
-      try {
-        const res = await fetch('/api/session', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: playerName })
-        });
-        if (!res.ok) throw new Error('offline');
-        const data = await res.json();
-        serverOnline = true;
-        profile = data.player;
-        playerName = profile.name;
-        saveStore(NAME_KEY, playerName);
-      } catch {
-        serverOnline = false;
-      }
-      renderProfileAndBoard();
-    }
-
-    async function loadLeaderboard() {
-      try {
-        const res = await fetch('/api/leaderboard?mode=' + encodeURIComponent(currentMode) + '&limit=8');
-        if (!res.ok) throw new Error('offline');
-        const data = await res.json();
-        serverOnline = true;
-        renderLeaderboard(data.entries || []);
-      } catch {
-        serverOnline = false;
-        renderLeaderboard([]);
-      }
-      renderProfileAndBoard();
-    }
-
     async function submitRoundScore(finalScore, combo, movesUsed, won) {
-      const bestKey = 'best_' + currentMode;
-      profile.games_played = (profile.games_played || 0) + 1;
-      profile[bestKey] = Math.max(profile[bestKey] || 0, finalScore);
-      profile.best_combo = Math.max(profile.best_combo || 1, combo);
-      saveStore(LOCAL_STATS_KEY, JSON.stringify(profile));
-      renderProfileAndBoard();
-
       try {
         const res = await fetch('/api/scores', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            name: playerName,
+            name: 'Player',
             mode: currentMode,
             score: finalScore,
             combo,
@@ -1674,20 +1256,13 @@
             won
           })
         });
-        if (!res.ok) throw new Error('offline');
+        if (!res.ok) return;
         const data = await res.json();
-        serverOnline = true;
-        profile = data.player;
-        renderProfileAndBoard();
-        renderLeaderboard(data.leaderboard.entries || []);
         if (data.rank) {
           const suffix = data.isNewBest ? ' • New Best!' : '';
           modalSummary.textContent += ' • Rank #' + data.rank + suffix;
         }
-      } catch {
-        serverOnline = false;
-        renderProfileAndBoard();
-      }
+      } catch { }
     }
 
     function render() {
@@ -1741,8 +1316,6 @@
       }
       status.textContent = '';
       render();
-      renderProfileAndBoard();
-      if (modeChanged) loadLeaderboard();
     }
 
     const svgNS = 'http://www.w3.org/2000/svg';
@@ -1898,32 +1471,6 @@
       startTrial();
     };
 
-    soundBtn.onclick = () => {
-      soundOn = !soundOn;
-      saveStore(SOUND_KEY, soundOn ? '1' : '0');
-      renderProfileAndBoard();
-      if (soundOn) playTone(580, 0.08, 'sine', 0.06);
-    };
-
-    playerPill.onclick = () => {
-      playerPill.hidden = true;
-      playerForm.hidden = false;
-      playerInput.value = playerName;
-      playerInput.focus();
-      playerInput.select();
-    };
-
-    playerForm.onsubmit = async event => {
-      event.preventDefault();
-      const next = playerInput.value.trim().slice(0, 20) || 'Player';
-      playerName = next;
-      saveStore(NAME_KEY, playerName);
-      playerForm.hidden = true;
-      playerPill.hidden = false;
-      await syncSession();
-      await loadLeaderboard();
-    };
-
     addEventListener('resize', () => {
       if (trialStep > 0) updateTrialGuide();
     });
@@ -1932,7 +1479,6 @@
     modalReplay.onclick = () => reset();
 
     reset('moderate', loadStore(TRIAL_KEY) !== '1');
-    syncSession().then(loadLeaderboard);
   </script>
 </body>
 
