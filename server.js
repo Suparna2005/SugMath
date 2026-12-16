@@ -1,5 +1,6 @@
 const http = require('node:http');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
 
@@ -7,19 +8,39 @@ const VALID_MODES = new Set(['easy', 'moderate', 'hard']);
 const MAX_BODY_BYTES = 16 * 1024;
 const HTML_PATH = path.join(__dirname, 'sugar-swap.html');
 
+function defaultDbPath() {
+  return process.env.VERCEL
+    ? path.join(os.tmpdir(), 'sugmath.db')
+    : path.join(__dirname, 'data', 'sugmath.db');
+}
+
 function sanitizeName(raw) {
   if (typeof raw !== 'string') return 'Player';
   const cleaned = raw.replace(/[\x00-\x1f\x7f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
   return cleaned || 'Player';
 }
 
-function initDatabase(dbPath) {
-  if (dbPath !== ':memory:') {
+function openSqlite(dbPath) {
+  if (dbPath === ':memory:') return new DatabaseSync(':memory:');
+  try {
     fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+    const db = new DatabaseSync(dbPath);
+    db.exec('PRAGMA journal_mode = WAL;');
+    return db;
+  } catch {
+    // Fallback for read-only serverless filesystems
+    const tmpPath = path.join(os.tmpdir(), 'sugmath.db');
+    try {
+      return new DatabaseSync(tmpPath);
+    } catch {
+      return new DatabaseSync(':memory:');
+    }
   }
-  const db = new DatabaseSync(dbPath);
+}
+
+function initDatabase(dbPath) {
+  const db = openSqlite(dbPath);
   db.exec(`
-    PRAGMA journal_mode = WAL;
     CREATE TABLE IF NOT EXISTS players (
       name TEXT PRIMARY KEY,
       games_played INTEGER NOT NULL DEFAULT 0,
@@ -79,7 +100,7 @@ function readJsonBody(req) {
   });
 }
 
-function createApp(dbPath = path.join(__dirname, 'data', 'sugmath.db')) {
+function createApp(dbPath = defaultDbPath()) {
   const db = initDatabase(dbPath);
 
   const stmtGetPlayer = db.prepare('SELECT * FROM players WHERE name = ?');
@@ -180,7 +201,7 @@ function createApp(dbPath = path.join(__dirname, 'data', 'sugmath.db')) {
     }
   }
 
-  const server = http.createServer(async (req, res) => {
+  async function handler(req, res) {
     const url = new URL(req.url, 'http://localhost');
     try {
       if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/sugar-swap.html')) {
@@ -199,7 +220,7 @@ function createApp(dbPath = path.join(__dirname, 'data', 'sugmath.db')) {
       }
 
       if (req.method === 'POST' && url.pathname === '/api/session') {
-        const body = await readJsonBody(req);
+        const body = req.body !== undefined ? req.body : await readJsonBody(req);
         const player = getOrCreatePlayer(body.name);
         sendJson(res, 200, { ok: true, player });
         return;
@@ -215,7 +236,7 @@ function createApp(dbPath = path.join(__dirname, 'data', 'sugmath.db')) {
       }
 
       if (req.method === 'POST' && url.pathname === '/api/scores') {
-        const body = await readJsonBody(req);
+        const body = req.body !== undefined ? req.body : await readJsonBody(req);
         const result = recordScore(body);
         sendJson(res, 201, result);
         return;
@@ -226,9 +247,12 @@ function createApp(dbPath = path.join(__dirname, 'data', 'sugmath.db')) {
       const code = err.statusCode || 500;
       sendJson(res, code, { ok: false, error: code === 500 ? 'Internal server error' : err.message });
     }
-  });
+  }
+
+  const server = http.createServer(handler);
 
   return {
+    handler,
     server,
     db,
     close: () => new Promise(resolve => {
@@ -240,6 +264,12 @@ function createApp(dbPath = path.join(__dirname, 'data', 'sugmath.db')) {
   };
 }
 
+let sharedApp = null;
+function vercelHandler(req, res) {
+  if (!sharedApp) sharedApp = createApp(defaultDbPath());
+  return sharedApp.handler(req, res);
+}
+
 if (require.main === module) {
   const port = Number(process.env.PORT || 8000);
   const { server } = createApp();
@@ -248,4 +278,7 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createApp, sanitizeName };
+vercelHandler.createApp = createApp;
+vercelHandler.sanitizeName = sanitizeName;
+vercelHandler.defaultDbPath = defaultDbPath;
+module.exports = vercelHandler;

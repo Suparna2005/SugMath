@@ -1,8 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
-const { createApp, sanitizeName } = require('../server');
+const serverModule = require('../server');
+const { createApp, sanitizeName, defaultDbPath } = serverModule;
 
 async function withServer(run) {
   const app = createApp(':memory:');
@@ -75,6 +76,18 @@ test('health, session, score submission, and leaderboard ranking work end-to-end
     assert.equal(d2.leaderboard.entries[1].name, 'Suparna');
     assert.equal(d2.leaderboard.stats.totalGames, 2);
   });
+});
+
+test('exports Vercel-compatible request handler and tmp DB path when VERCEL=1', async () => {
+  assert.equal(typeof serverModule, 'function');
+  const prev = process.env.VERCEL;
+  try {
+    process.env.VERCEL = '1';
+    assert.equal(defaultDbPath(), path.join(os.tmpdir(), 'sugmath.db'));
+  } finally {
+    if (prev === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = prev;
+  }
 });
 
 test('rejects invalid mode and negative score payloads', async () => {
