@@ -1,99 +1,242 @@
 <!doctype html>
 <html lang="en">
-
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sugar Swap</title>
-  <link rel="icon" type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23f0326c'/%3E%3Ccircle cx='24' cy='22' r='8' fill='%23ffffff' opacity='.65'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23f0326c'/%3E%3Ccircle cx='24' cy='22' r='8' fill='%23ffffff' opacity='.65'/%3E%3C/svg%3E">
   <style>
-    * {
-      box-sizing: border-box;
+    :root {
+      --ink: #331e4d;
+      --ink-soft: #684b8e;
+      --surface: rgba(255, 250, 255, 0.88);
+      --card-bg: #f3ebff;
+      --accent: #6b38b5;
+      --gold: #ffd447;
     }
 
-    html,
-    body {
-      overscroll-behavior: none;
-    }
+    * { box-sizing: border-box; }
+    html, body { overscroll-behavior: none; }
 
     body {
       margin: 0;
       min-height: 100dvh;
       display: grid;
       place-items: center;
-      padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
-      font-family: "Nunito", system-ui, sans-serif;
-      color: #362449;
+      padding: max(14px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom));
+      font-family: "Nunito", "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
-      background: radial-gradient(ellipse at top left, #ffe1eb, transparent 65%), #e9e1ff;
+      background:
+        radial-gradient(circle at 12% 16%, rgba(255, 173, 214, 0.72), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(162, 232, 255, 0.68), transparent 44%),
+        radial-gradient(circle at 75% 88%, rgba(255, 224, 138, 0.62), transparent 48%),
+        linear-gradient(145deg, #efe4ff 0%, #fde6f4 52%, #e6eeff 100%);
+      overflow-x: hidden;
     }
 
-    main {
-      width: min(100%, 480px);
-      padding: clamp(14px, 4vw, 24px);
-      border-radius: 26px;
-      background: #fff9ff;
-      box-shadow: 0 18px 60px #54367c30;
+    .bg-floaters {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(2px);
+      opacity: 0.28;
+      animation: floatOrb 16s ease-in-out infinite alternate;
+    }
+
+    .bg-orb:nth-child(1) { width: 160px; height: 160px; left: -40px; top: 14%; background: #ff7eb3; animation-duration: 15s; }
+    .bg-orb:nth-child(2) { width: 120px; height: 120px; right: 6%; top: 10%; background: #64b5ff; animation-duration: 19s; animation-delay: -5s; }
+    .bg-orb:nth-child(3) { width: 190px; height: 190px; right: -45px; bottom: 8%; background: #ffd15c; animation-duration: 21s; animation-delay: -9s; }
+    .bg-orb:nth-child(4) { width: 95px; height: 95px; left: 8%; bottom: 12%; background: #a86bff; animation-duration: 17s; animation-delay: -3s; }
+
+    @keyframes floatOrb {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(18px, -26px, 0) scale(1.1); }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 920px);
+      display: grid;
+      grid-template-columns: minmax(0, 470px) minmax(0, 340px);
+      gap: 18px;
+      align-items: start;
+      justify-content: center;
+    }
+
+    .panel {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      border-radius: 28px;
+      padding: clamp(14px, 3.6vw, 22px);
+      box-shadow: 0 22px 60px rgba(72, 37, 118, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
 
     header {
       display: flex;
-      justify-content: center;
+      flex-direction: column;
       align-items: center;
       text-align: center;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .title-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .logo-badge {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 4px 8px rgba(173, 45, 110, 0.3));
     }
 
     h1 {
       margin: 0;
-      width: 100%;
       text-align: center;
-      font-size: clamp(30px, 7.5vw, 44px);
-      font-weight: 850;
-      letter-spacing: -.04em;
-      line-height: 1.08;
-      background: linear-gradient(135deg, #4b247e 0%, #8a3ab9 55%, #e83e8c 100%);
+      font-size: clamp(29px, 7vw, 40px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      background: linear-gradient(135deg, #4b1d82 0%, #9b36b8 52%, #f0326c 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
 
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      margin-bottom: 12px;
-      font-weight: 750;
+    .top-meta {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
     }
 
-    .stats span {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      background: #f1e8ff;
-      border-radius: 14px;
-      padding: 8px 6px;
-      text-align: center;
-      font-size: .78rem;
-      color: #674b92;
-      transition: background .2s ease, color .2s ease;
+    .player-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 4px 12px;
+      border-radius: 99px;
+      border: 1px solid rgba(107, 56, 181, 0.18);
+      background: rgba(243, 235, 255, 0.9);
+      color: var(--ink);
+      font-size: 0.84rem;
+      font-weight: 750;
+      max-width: 62%;
     }
 
-    .stats b {
-      font-size: 1.15rem;
-      color: #362449;
-      line-height: 1.15;
+    .player-pill span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .stats span.goal-met {
-      background: #dff8e5;
-      color: #196b2e;
+    .player-form {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
-    .stats span.goal-met b {
-      color: #145324;
+    .player-form[hidden], .player-pill[hidden] { display: none; }
+
+    .player-form input {
+      width: 120px;
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      border: 1.5px solid var(--accent);
+      background: #fff;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .player-form button {
+      min-height: 32px;
+      padding: 4px 10px;
+      border: 0;
+      border-radius: 99px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 750;
+    }
+
+    .meta-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .db-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 99px;
+      background: #edf9f0;
+      color: #1c6b34;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    .db-badge.offline {
+      background: #fff3e6;
+      color: #9a5209;
+    }
+
+    .db-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: var(--card-bg);
+      color: var(--ink);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn svg { width: 17px; height: 17px; }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible {
+      outline: 2px solid #f6cb56;
+      outline-offset: 2px;
     }
 
     .modes {
@@ -103,50 +246,327 @@
       padding: 4px;
       margin-bottom: 10px;
       border-radius: 99px;
-      background: #f1e8ff;
+      background: var(--card-bg);
     }
 
     .modes button {
-      min-height: 38px;
+      min-height: 36px;
       border: 0;
       border-radius: 99px;
-      padding: 6px 10px;
+      padding: 6px 8px;
       background: transparent;
       color: #543782;
+      font-weight: 800;
+      font-size: 0.88rem;
+      transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .modes button:active:not(:disabled) { transform: scale(0.96); }
+    .modes button[aria-pressed="true"] { color: #fff; box-shadow: 0 4px 12px rgba(60, 26, 107, 0.22); }
+    .modes button[aria-pressed="true"][data-mode="easy"] { background: linear-gradient(135deg, #2fb858, #1c883d); }
+    .modes button[aria-pressed="true"][data-mode="moderate"] { background: linear-gradient(135deg, #7544c4, #552896); }
+    .modes button[aria-pressed="true"][data-mode="hard"] { background: linear-gradient(135deg, #ef3c64, #be1d45); }
+    .modes button:disabled { opacity: 0.55; cursor: default; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .stat-card {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 0.74rem;
       font-weight: 750;
-      font-size: .92rem;
-      transition: transform .1s ease, background .15s ease, color .15s ease;
+      color: var(--ink-soft);
+      transition: background 0.2s ease, transform 0.2s ease;
     }
 
-    .modes button:active:not(:disabled) {
-      transform: scale(.96);
+    .stat-card b {
+      font-size: 1.18rem;
+      color: var(--ink);
+      line-height: 1.15;
     }
 
-    .modes button[aria-pressed="true"][data-mode="easy"] {
-      background: #269d49;
+    .stat-card.goal-met {
+      background: linear-gradient(135deg, #dcfbe5, #c8f5d7);
+      color: #18692f;
+    }
+
+    .stat-card.goal-met b { color: #114e22; }
+
+    .stat-card.low-moves {
+      background: #ffe3e9;
+      color: #a11c3a;
+      animation: lowPulse 1s ease-in-out infinite;
+    }
+
+    .stat-card.low-moves b { color: #8c0f2c; }
+
+    @keyframes lowPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(107, 56, 181, 0.12);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #ff5f9e, #ffbe3b, #6f42c1);
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .progress-fill.complete {
+      background: linear-gradient(90deg, #26b85a, #4be084);
+    }
+
+    #trial-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 7px 9px 7px 13px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #fff5d4, #ffe7f5);
+      border: 1px solid #f4cc68;
+      font-size: 0.85rem;
+      font-weight: 750;
+      color: #4b2770;
+    }
+
+    #trial-bar[hidden] { display: none; }
+
+    #skip-trial {
+      min-height: 30px;
+      padding: 4px 12px;
+      border: 0;
+      border-radius: 99px;
+      background: var(--accent);
       color: #fff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      flex-shrink: 0;
     }
 
-    .modes button[aria-pressed="true"][data-mode="moderate"] {
-      background: #6039a0;
+    .board-wrap {
+      position: relative;
+    }
+
+    #board {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 4px;
+      padding: 7px;
+      overflow: hidden;
+      border-radius: 18px;
+      background: linear-gradient(160deg, #3c225a 0%, #2b1745 100%);
+      box-shadow: inset 0 4px 14px rgba(15, 4, 28, 0.45);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .tile {
+      position: relative;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      padding: 0;
+      border: 2px solid transparent;
+      border-radius: 11px;
+      background: rgba(255, 240, 255, 0.08);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .tile[aria-pressed="true"] {
+      border-color: #fff;
+      background: rgba(255, 255, 255, 0.28);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.45);
+    }
+
+    .tile.dragging {
+      z-index: 3;
+      background: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 0 14px rgba(255, 216, 102, 0.45);
+    }
+
+    .tile.swap-target {
+      z-index: 2;
+      border-color: #ffd866;
+      background: rgba(255, 216, 102, 0.22);
+    }
+
+    .tile.trial-hint {
+      border-color: #ffe066;
+      background: rgba(255, 224, 102, 0.2);
+      animation: hintPulse 1.15s ease-in-out infinite;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 224, 102, 0.45); }
+      50% { box-shadow: 0 0 0 5px rgba(255, 224, 102, 0); }
+    }
+
+    .candy {
+      width: 82%;
+      height: 82%;
+      display: grid;
+      place-items: center;
+      position: relative;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 3px rgba(17, 5, 31, 0.55));
+      will-change: transform;
+    }
+
+    .candy svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    #fx-layer, #trial-guide {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      border-radius: 18px;
+    }
+
+    #fx-layer { z-index: 4; }
+    #trial-guide { z-index: 5; }
+    #trial-guide[hidden] { display: none; }
+
+    .float-pop {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-weight: 900;
+      font-size: 1.05rem;
       color: #fff;
+      text-shadow: 0 2px 6px rgba(45, 11, 77, 0.85), 0 0 10px rgba(255, 180, 70, 0.7);
+      white-space: nowrap;
+      animation: popRise 0.85s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
     }
 
-    .modes button[aria-pressed="true"][data-mode="hard"] {
-      background: #d63651;
+    .float-pop.combo {
+      font-size: 1.2rem;
+      color: #ffe566;
+    }
+
+    @keyframes popRise {
+      0% { opacity: 0; transform: translate(-50%, -20%) scale(0.7); }
+      25% { opacity: 1; transform: translate(-50%, -65%) scale(1.12); }
+      100% { opacity: 0; transform: translate(-50%, -170%) scale(0.95); }
+    }
+
+    .spark {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      animation: sparkFly 0.55s ease-out forwards;
+    }
+
+    @keyframes sparkFly {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0.2); }
+    }
+
+    #trial-pointer {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      margin: -17px 0 0 -17px;
+      filter: drop-shadow(0 3px 6px rgba(23, 8, 33, 0.7));
+      animation: guideSlide 1.35s ease-in-out infinite;
+    }
+
+    @keyframes guideSlide {
+      0% { transform: translate(var(--x1), var(--y1)) scale(0.95); opacity: 0; }
+      20% { transform: translate(var(--x1), var(--y1)) scale(1); opacity: 1; }
+      75% { transform: translate(var(--x2), var(--y2)) scale(1); opacity: 1; }
+      100% { transform: translate(var(--x2), var(--y2)) scale(0.9); opacity: 0; }
+    }
+
+    #round-modal {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(39, 18, 66, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    #round-modal[hidden] { display: none; }
+
+    .modal-card {
+      width: min(100%, 300px);
+      background: #fffaff;
+      border-radius: 22px;
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(20, 6, 38, 0.45);
+      animation: modalIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.9) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .stars {
+      font-size: 1.7rem;
+      letter-spacing: 4px;
+      margin-bottom: 4px;
+      color: #ffbe26;
+    }
+
+    .modal-card h2 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+      color: var(--ink);
+    }
+
+    .modal-card p {
+      margin: 0 0 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    .modal-card button {
+      width: 100%;
+      min-height: 42px;
+      border: 0;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #7544c4, #e83e8c);
       color: #fff;
-    }
-
-    .modes button:disabled {
-      opacity: .55;
-      cursor: default;
-    }
-
-    button {
-      font: inherit;
-      cursor: pointer;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
+      font-weight: 800;
+      font-size: 0.95rem;
     }
 
     .actions {
@@ -165,204 +585,152 @@
       border: 0;
       border-radius: 14px;
       padding: 8px 10px;
-      background: #6039a0;
-      color: white;
-      font-weight: 700;
-      font-size: .9rem;
-      transition: transform .1s ease, background .15s ease;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 750;
+      font-size: 0.88rem;
+      transition: transform 0.1s ease, filter 0.15s ease;
     }
 
     .actions button.secondary {
-      background: #ede3ff;
+      background: var(--card-bg);
       color: #4b2d7a;
     }
 
     .actions button:active:not(:disabled) {
-      transform: scale(.96);
-      filter: brightness(.92);
+      transform: scale(0.96);
+      filter: brightness(0.92);
     }
 
-    .actions button svg {
-      width: 16px;
-      height: 16px;
-      flex-shrink: 0;
+    .actions button:disabled { opacity: 0.45; cursor: default; }
+    .actions button svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    #status {
+      min-height: 1.4em;
+      margin: 10px 0 0;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--ink-soft);
     }
 
-    .board-wrap {
-      position: relative;
-    }
-
-    #board {
-      display: grid;
-      grid-template-columns: repeat(8, minmax(0, 1fr));
-      gap: 4px;
-      padding: 6px;
-      overflow: hidden;
-      border-radius: 16px;
-      background: #3e2855;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-    }
-
-    .tile {
-      position: relative;
-      display: grid;
-      place-items: center;
-      aspect-ratio: 1;
-      padding: 0;
-      border: 2px solid transparent;
-      border-radius: 10px;
-      background: #fff1ff1c;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-      transition: background .12s ease, border-color .12s ease;
-    }
-
-    .tile[aria-pressed="true"] {
-      border-color: #fff;
-      background: #fff4;
-    }
-
-    .tile.dragging {
-      z-index: 3;
-      background: #ffffff36;
-      box-shadow: 0 0 14px #ffd86655;
-    }
-
-    .tile.swap-target {
-      z-index: 2;
-      border-color: #ffd866;
-      background: #ffd8662e;
-    }
-
-    .tile.trial-hint {
-      border-color: #ffe066;
-      background: #ffe0662a;
-      animation: hintPulse 1.15s ease-in-out infinite;
-    }
-
-    @keyframes hintPulse {
-      0%, 100% {
-        box-shadow: 0 0 0 0 #ffe06666;
-      }
-      50% {
-        box-shadow: 0 0 0 5px #ffe06600;
-      }
-    }
-
-    #trial-bar {
+    /* Right Side Panel: Profile & Live SQLite Leaderboard */
+    .side-panel h2 {
+      margin: 0 0 10px;
+      font-size: 1.08rem;
+      font-weight: 850;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-      padding: 8px 10px 8px 14px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #fff4d1, #ffe8f6);
-      border: 1px solid #f5cf6e;
-      font-size: .88rem;
-      font-weight: 700;
-      color: #4a2a6b;
+      gap: 8px;
     }
 
-    #trial-bar[hidden] {
-      display: none;
-    }
-
-    #skip-trial {
-      min-height: 32px;
-      padding: 4px 12px;
-      border: 0;
+    .mode-chip {
+      padding: 3px 10px;
       border-radius: 99px;
-      background: #6039a0;
-      color: #fff;
-      font-size: .82rem;
+      background: var(--card-bg);
+      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: capitalize;
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .profile-stat {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 9px 6px;
+      text-align: center;
+      font-size: 0.72rem;
       font-weight: 750;
-      flex-shrink: 0;
+      color: var(--ink-soft);
     }
 
-    #skip-trial:active {
-      transform: scale(.95);
+    .profile-stat b {
+      display: block;
+      margin-top: 2px;
+      font-size: 1.05rem;
+      color: var(--ink);
     }
 
-    #trial-guide {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 5;
-      overflow: hidden;
+    .lb-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
 
-    #trial-guide[hidden] {
-      display: none;
+    .lb-row {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: rgba(243, 235, 255, 0.7);
+      font-size: 0.86rem;
+      font-weight: 750;
     }
 
-    #trial-pointer {
-      position: absolute;
-      width: 34px;
-      height: 34px;
-      margin: -17px 0 0 -17px;
-      filter: drop-shadow(0 3px 6px #170821aa);
-      animation: guideSlide 1.35s ease-in-out infinite;
+    .lb-row.me {
+      background: linear-gradient(135deg, rgba(255, 238, 179, 0.55), rgba(243, 218, 255, 0.75));
+      border: 1px solid rgba(107, 56, 181, 0.25);
     }
 
-    @keyframes guideSlide {
-      0% {
-        transform: translate(var(--x1), var(--y1)) scale(.95);
-        opacity: 0;
-      }
-      20% {
-        transform: translate(var(--x1), var(--y1)) scale(1);
-        opacity: 1;
-      }
-      75% {
-        transform: translate(var(--x2), var(--y2)) scale(1);
-        opacity: 1;
-      }
-      100% {
-        transform: translate(var(--x2), var(--y2)) scale(.9);
-        opacity: 0;
-      }
-    }
-
-    button:focus-visible {
-      outline: 2px solid #f6cb56;
-      outline-offset: 1px;
-    }
-
-    .candy {
-      width: 82%;
-      height: 82%;
+    .lb-rank {
+      width: 24px;
+      height: 24px;
       display: grid;
       place-items: center;
-      position: relative;
-      pointer-events: none;
-      filter: drop-shadow(0 3px 3px #17082188);
-      will-change: transform;
+      border-radius: 50%;
+      background: rgba(107, 56, 181, 0.14);
+      font-size: 0.76rem;
+      font-weight: 850;
     }
 
-    .candy svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-      overflow: visible;
+    .lb-rank.r1 { background: #ffd84d; color: #5c3a00; }
+    .lb-rank.r2 { background: #dce4f0; color: #394860; }
+    .lb-rank.r3 { background: #f2be8d; color: #5e2c04; }
+
+    .lb-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    #status {
-      min-height: 1.5em;
-      margin: 10px 0 0;
-      font-size: .9rem;
-      font-weight: 650;
+    .lb-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 850;
+      color: var(--ink);
+    }
+
+    .lb-combo {
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 99px;
+      background: rgba(107, 56, 181, 0.12);
+      color: var(--accent);
+    }
+
+    .lb-empty {
+      margin: 6px 0 0;
+      padding: 18px 12px;
+      border-radius: 14px;
+      background: rgba(243, 235, 255, 0.55);
       text-align: center;
-      color: #56377d;
-    }
-
-    .actions button:disabled {
-      opacity: .48;
-      cursor: default;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink-soft);
     }
 
     .sprite-defs {
@@ -372,10 +740,28 @@
       overflow: hidden;
       pointer-events: none;
     }
+
+    @media (max-width: 859px) {
+      .app-shell {
+        grid-template-columns: minmax(0, 480px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bg-orb, .tile.trial-hint, #trial-pointer, .stat-card.low-moves {
+        animation: none;
+      }
+    }
   </style>
 </head>
-
 <body>
+  <div class="bg-floaters" aria-hidden="true">
+    <div class="bg-orb"></div>
+    <div class="bg-orb"></div>
+    <div class="bg-orb"></div>
+    <div class="bg-orb"></div>
+  </div>
+
   <svg class="sprite-defs" aria-hidden="true">
     <defs>
       <linearGradient id="g0" x1="15%" y1="10%" x2="85%" y2="92%">
@@ -408,112 +794,151 @@
         <stop offset="52%" stop-color="#ff6b22" />
         <stop offset="100%" stop-color="#b32400" />
       </linearGradient>
+
       <symbol id="candy-0" viewBox="0 0 64 64">
-        <!-- Heart Drop -->
-        <path
-          d="M32 56C18 45.5 8 36 8 23.5 8 14.8 14.8 8 22.8 8c4.3 0 7.6 2 9.2 4.8C33.6 10 36.9 8 41.2 8 49.2 8 56 14.8 56 23.5 56 36 46 45.5 32 56Z"
-          fill="url(#g0)" stroke="#ffc4d6" stroke-width="1.6" />
+        <path d="M32 56C18 45.5 8 36 8 23.5 8 14.8 14.8 8 22.8 8c4.3 0 7.6 2 9.2 4.8C33.6 10 36.9 8 41.2 8 49.2 8 56 14.8 56 23.5 56 36 46 45.5 32 56Z" fill="url(#g0)" stroke="#ffc4d6" stroke-width="1.6" />
         <ellipse cx="21" cy="19" rx="6.5" ry="3.8" transform="rotate(-28 21 19)" fill="#fff" opacity=".62" />
         <circle cx="17" cy="25" r="2.2" fill="#fff" opacity=".45" />
       </symbol>
       <symbol id="candy-1" viewBox="0 0 64 64">
-        <!-- Citrus Star -->
-        <path d="M32 5l7.4 15.1 16.6 2.4-12 11.7 2.8 16.5L32 42.9 17.2 50.7 20 34.2 8 22.5l16.6-2.4Z" stroke="url(#g1)"
-          stroke-width="5" stroke-linejoin="round" fill="url(#g1)" />
-        <path d="M32 13l4.6 9.5 10.5 1.5-7.6 7.4 1.8 10.4L32 36.9l-9.3 4.9 1.8-10.4-7.6-7.4 10.5-1.5Z" fill="#fff7b8"
-          opacity=".32" />
+        <path d="M32 5l7.4 15.1 16.6 2.4-12 11.7 2.8 16.5L32 42.9 17.2 50.7 20 34.2 8 22.5l16.6-2.4Z" stroke="url(#g1)" stroke-width="5" stroke-linejoin="round" fill="url(#g1)" />
+        <path d="M32 13l4.6 9.5 10.5 1.5-7.6 7.4 1.8 10.4L32 36.9l-9.3 4.9 1.8-10.4-7.6-7.4 10.5-1.5Z" fill="#fff7b8" opacity=".32" />
         <ellipse cx="27" cy="20" rx="5" ry="2.6" transform="rotate(-20 27 20)" fill="#fff" opacity=".68" />
       </symbol>
       <symbol id="candy-2" viewBox="0 0 64 64">
-        <!-- Mint Clover Chew -->
         <rect x="10" y="10" width="44" height="44" rx="14" fill="url(#g2)" stroke="#d2ff9e" stroke-width="1.6" />
-        <path
-          d="M32 18c4.5 0 7.5 3.2 7.5 6.8 0 3.4-2.6 5.6-4.8 7.2 2.2 1.6 4.8 3.8 4.8 7.2 0 3.6-3 6.8-7.5 6.8s-7.5-3.2-7.5-6.8c0-3.4 2.6-5.6 4.8-7.2-2.2-1.6-4.8-3.8-4.8-7.2C24.5 21.2 27.5 18 32 18Z"
-          fill="#e9ffcf" opacity=".28" />
-        <path
-          d="M18 32c0-4.5 3.2-7.5 6.8-7.5 3.4 0 5.6 2.6 7.2 4.8 1.6-2.2 3.8-4.8 7.2-4.8 3.6 0 6.8 3 6.8 7.5s-3.2 7.5-6.8 7.5c-3.4 0-5.6-2.6-7.2-4.8-1.6 2.2-3.8 4.8-7.2 4.8-3.6 0-6.8-3-6.8-7.5Z"
-          fill="#e9ffcf" opacity=".28" />
+        <path d="M32 18c4.5 0 7.5 3.2 7.5 6.8 0 3.4-2.6 5.6-4.8 7.2 2.2 1.6 4.8 3.8 4.8 7.2 0 3.6-3 6.8-7.5 6.8s-7.5-3.2-7.5-6.8c0-3.4 2.6-5.6 4.8-7.2-2.2-1.6-4.8-3.8-4.8-7.2C24.5 21.2 27.5 18 32 18Z" fill="#e9ffcf" opacity=".28" />
+        <path d="M18 32c0-4.5 3.2-7.5 6.8-7.5 3.4 0 5.6 2.6 7.2 4.8 1.6-2.2 3.8-4.8 7.2-4.8 3.6 0 6.8 3 6.8 7.5s-3.2 7.5-6.8 7.5c-3.4 0-5.6-2.6-7.2-4.8-1.6 2.2-3.8 4.8-7.2 4.8-3.6 0-6.8-3-6.8-7.5Z" fill="#e9ffcf" opacity=".28" />
         <ellipse cx="22" cy="19" rx="6.5" ry="3.2" transform="rotate(-24 22 19)" fill="#fff" opacity=".58" />
       </symbol>
       <symbol id="candy-3" viewBox="0 0 64 64">
-        <!-- Berry Diamond Gem -->
-        <path d="M32 6L55 24 46 54H18L9 24Z" stroke="url(#g3)" stroke-width="4" stroke-linejoin="round"
-          fill="url(#g3)" />
+        <path d="M32 6L55 24 46 54H18L9 24Z" stroke="url(#g3)" stroke-width="4" stroke-linejoin="round" fill="url(#g3)" />
         <path d="M32 10L49 24 32 50 15 24Z" fill="#c7fbff" opacity=".25" />
         <path d="M19 23h26l-13 9Z" fill="#fff" opacity=".45" />
         <circle cx="24" cy="18" r="2.6" fill="#fff" opacity=".7" />
       </symbol>
       <symbol id="candy-4" viewBox="0 0 64 64">
-        <!-- Grape Swirl Lollipop -->
         <circle cx="32" cy="32" r="24" fill="url(#g4)" stroke="#f6c7ff" stroke-width="1.6" />
-        <path
-          d="M32 32c0-3.2 2.8-5.5 6-5.5 4.8 0 8 4 8 8.5 0 6.5-5.6 11.5-12.5 11.5-8.5 0-15-6.8-15-15.2 0-9.6 7.8-16.8 17.2-16.8 7.4 0 13.5 4.2 16 10.5"
-          fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" opacity=".68" />
+        <path d="M32 32c0-3.2 2.8-5.5 6-5.5 4.8 0 8 4 8 8.5 0 6.5-5.6 11.5-12.5 11.5-8.5 0-15-6.8-15-15.2 0-9.6 7.8-16.8 17.2-16.8 7.4 0 13.5 4.2 16 10.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" opacity=".68" />
         <ellipse cx="23" cy="18" rx="6" ry="3" transform="rotate(-30 23 18)" fill="#fff" opacity=".5" />
       </symbol>
       <symbol id="candy-5" viewBox="0 0 64 64">
-        <!-- Tangerine Sun Hexagon -->
-        <path d="M32 6l21 12v28L32 58 11 46V18Z" stroke="url(#g5)" stroke-width="4" stroke-linejoin="round"
-          fill="url(#g5)" />
+        <path d="M32 6l21 12v28L32 58 11 46V18Z" stroke="url(#g5)" stroke-width="4" stroke-linejoin="round" fill="url(#g5)" />
         <circle cx="32" cy="32" r="10.5" fill="#fff2cc" opacity=".35" />
-        <path d="M32 14v7M32 43v7M16.5 23l6 3.5M41.5 37.5l6 3.5M47.5 23l-6 3.5M22.5 37.5l-6 3.5" stroke="#fff"
-          stroke-width="2.6" stroke-linecap="round" opacity=".62" />
+        <path d="M32 14v7M32 43v7M16.5 23l6 3.5M41.5 37.5l6 3.5M47.5 23l-6 3.5M22.5 37.5l-6 3.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".62" />
         <ellipse cx="24" cy="17" rx="5.5" ry="2.6" transform="rotate(-24 24 17)" fill="#fff" opacity=".58" />
       </symbol>
+
       <symbol id="icon-undo" viewBox="0 0 24 24">
-        <path d="M9 14L4 9l5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
-          stroke-linejoin="round" />
-        <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.4"
-          stroke-linecap="round" />
+        <path d="M9 14L4 9l5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
       </symbol>
       <symbol id="icon-restart" viewBox="0 0 24 24">
-        <path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="2.4"
-          stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
       </symbol>
       <symbol id="icon-trial" viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2" />
-        <path d="M9.8 9.2a2.5 2.5 0 0 1 4.6 1.2c0 1.6-2.4 2.1-2.4 3.6M12 17.2h.01" fill="none" stroke="currentColor"
-          stroke-width="2.4" stroke-linecap="round" />
+        <path d="M9.8 9.2a2.5 2.5 0 0 1 4.6 1.2c0 1.6-2.4 2.1-2.4 3.6M12 17.2h.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+      </symbol>
+      <symbol id="icon-sound-on" viewBox="0 0 24 24">
+        <path d="M11 5L6 9H3v6h3l5 4V5z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" />
+        <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+      </symbol>
+      <symbol id="icon-sound-off" viewBox="0 0 24 24">
+        <path d="M11 5L6 9H3v6h3l5 4V5zM22 9l-6 6M16 9l6 6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="icon-edit" viewBox="0 0 24 24">
+        <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
       </symbol>
     </defs>
   </svg>
-  <main>
-    <header>
-      <h1>Sugar Swap</h1>
-    </header>
-    <div class="modes" role="group" aria-label="Difficulty mode">
-      <button type="button" data-mode="easy" aria-pressed="false">Easy</button>
-      <button type="button" data-mode="moderate" aria-pressed="true">Moderate</button>
-      <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
-    </div>
-    <div class="stats"><span id="score-card">Score <b id="score">0</b></span><span>Goal <b
-          id="goal">900</b></span><span>Moves <b id="moves">20</b></span></div>
-    <div id="trial-bar" role="region" aria-label="Quick trial" hidden>
-      <span id="trial-text">Trial 1/2: Swipe or tap the glowing pair</span>
-      <button id="skip-trial" type="button">Skip</button>
-    </div>
-    <div class="board-wrap">
-      <div id="board" role="group" aria-label="Candy board"></div>
-      <div id="trial-guide" aria-hidden="true" hidden>
-        <svg id="trial-pointer" viewBox="0 0 36 36">
-          <circle cx="18" cy="18" r="13" fill="#ffe066" opacity=".92" stroke="#4b247e" stroke-width="2.5" />
-          <circle cx="18" cy="18" r="5" fill="#4b247e" />
-        </svg>
+
+  <div class="app-shell">
+    <main class="panel">
+      <header>
+        <div class="title-row">
+          <svg class="logo-badge" viewBox="0 0 64 64" aria-hidden="true"><use href="#candy-0" /></svg>
+          <h1>Sugar Swap</h1>
+        </div>
+        <div class="top-meta">
+          <button id="player-pill" class="player-pill" type="button" title="Change player name">
+            <span id="player-label">Player</span>
+            <svg width="13" height="13" aria-hidden="true"><use href="#icon-edit" /></svg>
+          </button>
+          <form id="player-form" class="player-form" hidden>
+            <input id="player-input" type="text" maxlength="20" aria-label="Player name" placeholder="Your name">
+            <button type="submit">Save</button>
+          </form>
+          <div class="meta-right">
+            <span id="db-badge" class="db-badge offline"><span class="db-dot"></span><span id="db-text">Local</span></span>
+            <button id="sound-btn" class="icon-btn" type="button" aria-label="Toggle sound" aria-pressed="true">
+              <svg aria-hidden="true"><use id="sound-icon" href="#icon-sound-on" /></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="modes" role="group" aria-label="Difficulty mode">
+        <button type="button" data-mode="easy" aria-pressed="false">Easy</button>
+        <button type="button" data-mode="moderate" aria-pressed="true">Moderate</button>
+        <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
       </div>
-    </div>
-    <div class="actions">
-      <button id="undo" type="button" disabled><svg aria-hidden="true">
-          <use href="#icon-undo" />
-        </svg>Undo</button>
-      <button id="restart" type="button"><svg aria-hidden="true">
-          <use href="#icon-restart" />
-        </svg>Restart</button>
-      <button id="trial-btn" class="secondary" type="button"><svg aria-hidden="true">
-          <use href="#icon-trial" />
-        </svg>Trial</button>
-    </div>
-    <p id="status" role="status"></p>
-  </main>
+
+      <div class="stats">
+        <span id="score-card" class="stat-card">Score <b id="score">0</b></span>
+        <span class="stat-card">Goal <b id="goal">900</b></span>
+        <span id="moves-card" class="stat-card">Moves <b id="moves">20</b></span>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div id="goal-progress" class="progress-fill"></div>
+      </div>
+
+      <div id="trial-bar" role="region" aria-label="Quick trial" hidden>
+        <span id="trial-text">Trial 1/2: Swipe or tap the glowing pair</span>
+        <button id="skip-trial" type="button">Skip</button>
+      </div>
+
+      <div class="board-wrap">
+        <div id="board" role="group" aria-label="Candy board"></div>
+        <div id="fx-layer" aria-hidden="true"></div>
+        <div id="trial-guide" aria-hidden="true" hidden>
+          <svg id="trial-pointer" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="13" fill="#ffe066" opacity=".92" stroke="#4b247e" stroke-width="2.5" />
+            <circle cx="18" cy="18" r="5" fill="#4b247e" />
+          </svg>
+        </div>
+        <div id="round-modal" hidden>
+          <div class="modal-card">
+            <div id="modal-stars" class="stars">★★★</div>
+            <h2 id="modal-title">Level Cleared!</h2>
+            <p id="modal-summary">Score: 0</p>
+            <button id="modal-replay" type="button">Play Again</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="undo" type="button" disabled><svg aria-hidden="true"><use href="#icon-undo" /></svg>Undo</button>
+        <button id="restart" type="button"><svg aria-hidden="true"><use href="#icon-restart" /></svg>Restart</button>
+        <button id="trial-btn" class="secondary" type="button"><svg aria-hidden="true"><use href="#icon-trial" /></svg>Trial</button>
+      </div>
+      <p id="status" role="status"></p>
+    </main>
+
+    <aside class="panel side-panel" aria-label="Player stats and leaderboard">
+      <h2>Your Stats <span id="stats-mode-chip" class="mode-chip">Moderate</span></h2>
+      <div class="profile-grid">
+        <div class="profile-stat">Best<b id="best-score">0</b></div>
+        <div class="profile-stat">Games<b id="games-played">0</b></div>
+        <div class="profile-stat">Top Combo<b id="best-combo">x1</b></div>
+      </div>
+      <h2>Leaderboard <span id="lb-count" class="mode-chip">Top 8</span></h2>
+      <ol id="leaderboard-list" class="lb-list"></ol>
+      <p id="leaderboard-empty" class="lb-empty" hidden>Finish a round to claim the #1 spot!</p>
+    </aside>
+  </div>
+
   <script>
     const size = 8;
     const MODES = {
@@ -522,7 +947,10 @@
       hard: { label: 'Hard', candies: 6, moves: 15, goal: 1000 }
     };
     const candyNames = ['Pink heart', 'Yellow star', 'Green clover', 'Blue gem', 'Purple swirl', 'Orange sun'];
+    const sparkColors = ['#ff5f9e', '#ffd447', '#5ce052', '#4db8ff', '#cc6eff', '#ff8243'];
+
     const grid = document.querySelector('#board');
+    const fxLayer = document.querySelector('#fx-layer');
     const status = document.querySelector('#status');
     const undoButton = document.querySelector('#undo');
     const restartButton = document.querySelector('#restart');
@@ -534,22 +962,113 @@
     const trialPointer = document.querySelector('#trial-pointer');
     const modeButtons = [...document.querySelectorAll('.modes button')];
     const scoreCard = document.querySelector('#score-card');
+    const movesCard = document.querySelector('#moves-card');
+    const goalProgress = document.querySelector('#goal-progress');
+    const roundModal = document.querySelector('#round-modal');
+    const modalStars = document.querySelector('#modal-stars');
+    const modalTitle = document.querySelector('#modal-title');
+    const modalSummary = document.querySelector('#modal-summary');
+    const modalReplay = document.querySelector('#modal-replay');
+
+    const playerPill = document.querySelector('#player-pill');
+    const playerLabel = document.querySelector('#player-label');
+    const playerForm = document.querySelector('#player-form');
+    const playerInput = document.querySelector('#player-input');
+    const dbBadge = document.querySelector('#db-badge');
+    const dbText = document.querySelector('#db-text');
+    const soundBtn = document.querySelector('#sound-btn');
+    const soundIcon = document.querySelector('#sound-icon');
+    const statsModeChip = document.querySelector('#stats-mode-chip');
+    const bestScoreEl = document.querySelector('#best-score');
+    const gamesPlayedEl = document.querySelector('#games-played');
+    const bestComboEl = document.querySelector('#best-combo');
+    const lbList = document.querySelector('#leaderboard-list');
+    const lbEmpty = document.querySelector('#leaderboard-empty');
+
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const TRIAL_KEY = 'sugarSwapTrialSeen';
+    const NAME_KEY = 'sugarSwapPlayerName';
+    const SOUND_KEY = 'sugarSwapSound';
+    const LOCAL_STATS_KEY = 'sugarSwapLocalStats';
+
     let currentMode = 'moderate';
+    let playerName = loadStore(NAME_KEY) || 'Player';
+    let soundOn = loadStore(SOUND_KEY) !== '0';
+    let serverOnline = false;
+    let profile = loadLocalProfile();
     let board, score, moves, selected, previousTurn, gesture;
+    let roundBestCombo = 1;
     let trialStep = 0;
     let trialPair = null;
     let busy = false;
+    let audioCtx = null;
 
-    function hasSeenTrial() {
-      try { return localStorage.getItem(TRIAL_KEY) === '1'; } catch { return false; }
+    function loadStore(key) {
+      try { return localStorage.getItem(key); } catch { return null; }
     }
 
-    function markTrialSeen() {
-      try { localStorage.setItem(TRIAL_KEY, '1'); } catch {}
+    function saveStore(key, value) {
+      try { localStorage.setItem(key, value); } catch {}
     }
+
+    function loadLocalProfile() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(LOCAL_STATS_KEY) || '{}');
+        return {
+          name: playerName,
+          games_played: parsed.games_played || 0,
+          best_easy: parsed.best_easy || 0,
+          best_moderate: parsed.best_moderate || 0,
+          best_hard: parsed.best_hard || 0,
+          best_combo: parsed.best_combo || 1
+        };
+      } catch {
+        return { name: playerName, games_played: 0, best_easy: 0, best_moderate: 0, best_hard: 0, best_combo: 1 };
+      }
+    }
+
     const randomCandy = () => Math.floor(Math.random() * MODES[currentMode].candies);
+
+    function playTone(freq, duration = 0.09, type = 'sine', gain = 0.08, delay = 0) {
+      if (!soundOn) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      try {
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const amp = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        amp.gain.setValueAtTime(0.001, now);
+        amp.gain.exponentialRampToValueAtTime(gain, now + 0.015);
+        amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(amp).connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch {}
+    }
+
+    function playSound(kind, combo = 1) {
+      if (kind === 'swap') playTone(380, 0.06, 'triangle', 0.05);
+      else if (kind === 'bad') {
+        playTone(230, 0.08, 'sawtooth', 0.04);
+        playTone(185, 0.1, 'sawtooth', 0.04, 0.07);
+      } else if (kind === 'match') {
+        const base = 440 * Math.pow(1.12, Math.min(combo - 1, 6));
+        playTone(base, 0.12, 'sine', 0.08);
+        playTone(base * 1.25, 0.14, 'triangle', 0.06, 0.05);
+      } else if (kind === 'win') {
+        [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.18, 'triangle', 0.08, i * 0.08));
+      } else if (kind === 'over') {
+        [392, 349, 311].forEach((f, i) => playTone(f, 0.16, 'sine', 0.06, i * 0.09));
+      }
+    }
+
+    function haptic(pattern) {
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    }
 
     function matches() {
       const found = new Set();
@@ -622,8 +1141,40 @@
       return drops;
     }
 
-    function haptic(pattern) {
-      if (navigator.vibrate) navigator.vibrate(pattern);
+    function spawnMatchFX(cells, text, combo) {
+      if (reducedMotion.matches || cells.size === 0) return;
+      const boardRect = grid.getBoundingClientRect();
+      let cx = 0;
+      let cy = 0;
+      cells.forEach(cell => {
+        const r = tiles[cell].getBoundingClientRect();
+        const x = r.left - boardRect.left + r.width / 2;
+        const y = r.top - boardRect.top + r.height / 2;
+        cx += x;
+        cy += y;
+        const color = sparkColors[board[cell]] || '#ffd447';
+        for (let i = 0; i < 3; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 14 + Math.random() * 22;
+          const spark = document.createElement('span');
+          spark.className = 'spark';
+          spark.style.left = x + 'px';
+          spark.style.top = y + 'px';
+          spark.style.background = color;
+          spark.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+          spark.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+          fxLayer.append(spark);
+          setTimeout(() => spark.remove(), 580);
+        }
+      });
+      if (!text) return;
+      const pop = document.createElement('span');
+      pop.className = combo > 1 ? 'float-pop combo' : 'float-pop';
+      pop.textContent = text;
+      pop.style.left = Math.min(Math.max(cx / cells.size, 42), boardRect.width - 42) + 'px';
+      pop.style.top = Math.min(Math.max(cy / cells.size, 26), boardRect.height - 20) + 'px';
+      fxLayer.append(pop);
+      setTimeout(() => pop.remove(), 880);
     }
 
     function animateCandy(index, frames, duration, easing) {
@@ -647,6 +1198,40 @@
       ));
     }
 
+    async function runCascade(cleared, countScore) {
+      let combo = 0;
+      while (cleared.size > 0) {
+        combo++;
+        haptic(16);
+        playSound('match', combo);
+        let gained = 0;
+        if (countScore) {
+          const bonus = cleared.size >= 4 ? (cleared.size - 3) * 25 : 0;
+          gained = cleared.size * 10 * combo + bonus;
+          score += gained;
+          roundBestCombo = Math.max(roundBestCombo, combo);
+        }
+        const label = countScore
+          ? (combo > 1 ? 'x' + combo + ' +' + gained : '+' + gained)
+          : (combo > 1 ? 'Combo x' + combo + '!' : 'Nice!');
+        spawnMatchFX(cleared, label, combo);
+        await Promise.all([...cleared].map(cell => animateCandy(cell, [
+          { transform: 'scale(1)', opacity: 1 },
+          { transform: 'scale(1.24)', filter: 'brightness(1.55)', opacity: 1, offset: .35 },
+          { transform: 'scale(.12)', opacity: 0 }
+        ], 225, 'ease-out')));
+        const drops = refill(cleared);
+        render();
+        const pitch = tiles[size].getBoundingClientRect().top - tiles[0].getBoundingClientRect().top;
+        await Promise.all(drops.map(([cell, rows]) => animateCandy(cell, [
+          { transform: 'translateY(-' + (rows * pitch) + 'px)', opacity: .25 },
+          { transform: 'translateY(0)', opacity: 1 }
+        ], 230, 'cubic-bezier(.3,.05,.6,1)')));
+        cleared = matches();
+      }
+      return combo;
+    }
+
     async function choose(index) {
       if (busy || moves === 0) return;
       const first = selected;
@@ -660,41 +1245,22 @@
         render();
         return;
       }
-
       await playSwap(first, index);
-    }
-
-    async function runCascade(cleared, countScore) {
-      while (cleared.size > 0) {
-        haptic(16);
-        if (countScore) score += cleared.size * 10;
-        await Promise.all([...cleared].map(cell => animateCandy(cell, [
-          { transform: 'scale(1)', opacity: 1 },
-          { transform: 'scale(1.22)', filter: 'brightness(1.55)', opacity: 1, offset: .35 },
-          { transform: 'scale(.12)', opacity: 0 }
-        ], 225, 'ease-out')));
-        const drops = refill(cleared);
-        render();
-        const pitch = tiles[size].getBoundingClientRect().top - tiles[0].getBoundingClientRect().top;
-        await Promise.all(drops.map(([cell, rows]) => animateCandy(cell, [
-          { transform: 'translateY(-' + (rows * pitch) + 'px)', opacity: .25 },
-          { transform: 'translateY(0)', opacity: 1 }
-        ], 230, 'cubic-bezier(.3,.05,.6,1)')));
-        cleared = matches();
-      }
     }
 
     async function playSwap(first, index, startFirst, startSecond) {
       busy = true;
       selected = null;
       render();
-      const snapshot = { board: board.slice(), score, moves };
+      playSound('swap');
+      const snapshot = { board: board.slice(), score, moves, roundBestCombo };
       await animateSwap(first, index, startFirst, startSecond);
       swap(first, index);
       const cleared = matches();
       render();
       if (cleared.size === 0) {
         haptic([18, 30, 18]);
+        playSound('bad');
         await animateSwap(first, index);
         swap(first, index);
         status.textContent = 'No match — try another pair.';
@@ -704,7 +1270,6 @@
       }
 
       if (trialStep > 0) {
-        // Trial moves are free practice and do not consume real moves.
         await runCascade(cleared, false);
         if (!findMove()) newBoard();
         if (trialStep === 1) {
@@ -722,23 +1287,40 @@
       previousTurn = snapshot;
       moves--;
       const previousScore = score;
-      await runCascade(cleared, true);
-      const { goal } = MODES[currentMode];
+      const cascadeCombo = await runCascade(cleared, true);
+      const { goal, moves: totalMoves } = MODES[currentMode];
+
       if (moves === 0) {
-        status.textContent = score >= goal
-          ? 'Level cleared! Final score: ' + score + ' (Goal: ' + goal + ').'
-          : 'Game over! Final score: ' + score + ' / ' + goal + '.';
-      } else if (!findMove()) {
+        const won = score >= goal;
+        playSound(won ? 'win' : 'over');
+        status.textContent = '';
+        busy = false;
+        render();
+        await submitRoundScore(score, roundBestCombo, totalMoves, won);
+        showRoundModal(won, score, goal, roundBestCombo);
+        return;
+      }
+
+      if (!findMove()) {
         newBoard();
         status.textContent = 'No swaps left — fresh candies added!';
       } else {
         const gained = score - previousScore;
+        const comboTag = cascadeCombo > 1 ? ' (x' + cascadeCombo + ' combo!)' : '';
         status.textContent = previousScore < goal && score >= goal
-          ? '+' + gained + ' points — Goal reached!'
-          : '+' + gained + ' points';
+          ? '+' + gained + ' points — Goal reached!' + comboTag
+          : '+' + gained + ' points' + comboTag;
       }
       busy = false;
       render();
+    }
+
+    function showRoundModal(won, finalScore, goal, bestCombo, rankInfo = '') {
+      const stars = finalScore >= goal * 1.4 ? '★★★' : won ? '★★☆' : finalScore >= goal * 0.5 ? '★☆☆' : '☆☆☆';
+      modalStars.textContent = stars;
+      modalTitle.textContent = won ? 'Level Cleared!' : 'Out of Moves';
+      modalSummary.textContent = 'Score ' + finalScore + ' / ' + goal + ' • Best Combo x' + bestCombo + rankInfo;
+      roundModal.hidden = false;
     }
 
     function updateTrialGuide() {
@@ -757,21 +1339,19 @@
       const boardRect = grid.getBoundingClientRect();
       const fromRect = tiles[trialPair[0]].getBoundingClientRect();
       const toRect = tiles[trialPair[1]].getBoundingClientRect();
-      const x1 = fromRect.left - boardRect.left + fromRect.width / 2;
-      const y1 = fromRect.top - boardRect.top + fromRect.height / 2;
-      const x2 = toRect.left - boardRect.left + toRect.width / 2;
-      const y2 = toRect.top - boardRect.top + toRect.height / 2;
-      trialPointer.style.setProperty('--x1', x1 + 'px');
-      trialPointer.style.setProperty('--y1', y1 + 'px');
-      trialPointer.style.setProperty('--x2', x2 + 'px');
-      trialPointer.style.setProperty('--y2', y2 + 'px');
+      trialPointer.style.setProperty('--x1', (fromRect.left - boardRect.left + fromRect.width / 2) + 'px');
+      trialPointer.style.setProperty('--y1', (fromRect.top - boardRect.top + fromRect.height / 2) + 'px');
+      trialPointer.style.setProperty('--x2', (toRect.left - boardRect.left + toRect.width / 2) + 'px');
+      trialPointer.style.setProperty('--y2', (toRect.top - boardRect.top + toRect.height / 2) + 'px');
     }
 
     function startTrial() {
       if (busy) return;
+      roundModal.hidden = true;
       previousTurn = null;
       selected = null;
       score = 0;
+      roundBestCombo = 1;
       moves = MODES[currentMode].moves;
       newBoard();
       trialStep = 1;
@@ -782,20 +1362,132 @@
 
     function finishTrial(message) {
       const refreshBoard = trialStep > 1;
-      markTrialSeen();
+      saveStore(TRIAL_KEY, '1');
       trialStep = 0;
       trialPair = null;
       previousTurn = null;
       selected = null;
       score = 0;
+      roundBestCombo = 1;
       moves = MODES[currentMode].moves;
       if (refreshBoard || !findMove()) newBoard();
       status.textContent = message;
     }
 
+    function renderProfileAndBoard() {
+      playerLabel.textContent = playerName;
+      statsModeChip.textContent = MODES[currentMode].label;
+      const bestKey = 'best_' + currentMode;
+      bestScoreEl.textContent = profile[bestKey] || 0;
+      gamesPlayedEl.textContent = profile.games_played || 0;
+      bestComboEl.textContent = 'x' + (profile.best_combo || 1);
+      soundBtn.setAttribute('aria-pressed', soundOn);
+      soundIcon.setAttribute('href', soundOn ? '#icon-sound-on' : '#icon-sound-off');
+      dbBadge.classList.toggle('offline', !serverOnline);
+      dbText.textContent = serverOnline ? 'Live DB' : 'Local';
+    }
+
+    function renderLeaderboard(entries) {
+      lbList.replaceChildren();
+      lbEmpty.hidden = entries.length > 0;
+      entries.forEach((entry, i) => {
+        const li = document.createElement('li');
+        li.className = entry.name === playerName ? 'lb-row me' : 'lb-row';
+        const rank = document.createElement('span');
+        rank.className = 'lb-rank' + (i < 3 ? ' r' + (i + 1) : '');
+        rank.textContent = String(i + 1);
+        const name = document.createElement('span');
+        name.className = 'lb-name';
+        name.textContent = entry.name;
+        const meta = document.createElement('span');
+        meta.className = 'lb-meta';
+        if (entry.combo > 1) {
+          const combo = document.createElement('span');
+          combo.className = 'lb-combo';
+          combo.textContent = 'x' + entry.combo;
+          meta.append(combo);
+        }
+        const pts = document.createElement('span');
+        pts.textContent = entry.score + (entry.won ? ' ★' : '');
+        meta.append(pts);
+        li.append(rank, name, meta);
+        lbList.append(li);
+      });
+    }
+
+    async function syncSession() {
+      try {
+        const res = await fetch('/api/session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: playerName })
+        });
+        if (!res.ok) throw new Error('offline');
+        const data = await res.json();
+        serverOnline = true;
+        profile = data.player;
+        playerName = profile.name;
+        saveStore(NAME_KEY, playerName);
+      } catch {
+        serverOnline = false;
+      }
+      renderProfileAndBoard();
+    }
+
+    async function loadLeaderboard() {
+      try {
+        const res = await fetch('/api/leaderboard?mode=' + encodeURIComponent(currentMode) + '&limit=8');
+        if (!res.ok) throw new Error('offline');
+        const data = await res.json();
+        serverOnline = true;
+        renderLeaderboard(data.entries || []);
+      } catch {
+        serverOnline = false;
+        renderLeaderboard([]);
+      }
+      renderProfileAndBoard();
+    }
+
+    async function submitRoundScore(finalScore, combo, movesUsed, won) {
+      const bestKey = 'best_' + currentMode;
+      profile.games_played = (profile.games_played || 0) + 1;
+      profile[bestKey] = Math.max(profile[bestKey] || 0, finalScore);
+      profile.best_combo = Math.max(profile.best_combo || 1, combo);
+      saveStore(LOCAL_STATS_KEY, JSON.stringify(profile));
+      renderProfileAndBoard();
+
+      try {
+        const res = await fetch('/api/scores', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: playerName,
+            mode: currentMode,
+            score: finalScore,
+            combo,
+            movesUsed,
+            won
+          })
+        });
+        if (!res.ok) throw new Error('offline');
+        const data = await res.json();
+        serverOnline = true;
+        profile = data.player;
+        renderProfileAndBoard();
+        renderLeaderboard(data.leaderboard.entries || []);
+        if (data.rank) {
+          const suffix = data.isNewBest ? ' • New Best!' : '';
+          modalSummary.textContent += ' • Rank #' + data.rank + suffix;
+        }
+      } catch {
+        serverOnline = false;
+        renderProfileAndBoard();
+      }
+    }
+
     function render() {
       const mode = MODES[currentMode];
-      undoButton.disabled = busy || !previousTurn || trialStep > 0;
+      undoButton.disabled = busy || !previousTurn || trialStep > 0 || moves === 0;
       restartButton.disabled = busy;
       trialButton.disabled = busy;
       modeButtons.forEach(button => {
@@ -806,7 +1498,12 @@
       document.querySelector('#goal').textContent = mode.goal;
       document.querySelector('#moves').textContent = moves;
       scoreCard.classList.toggle('goal-met', score >= mode.goal);
-      // Reuse buttons so keyboard focus stays on the selected cell.
+      movesCard.classList.toggle('low-moves', trialStep === 0 && moves > 0 && moves <= 3);
+
+      const pct = Math.min(100, Math.round((score / mode.goal) * 100));
+      goalProgress.style.width = pct + '%';
+      goalProgress.classList.toggle('complete', score >= mode.goal);
+
       tiles.forEach((tile, index) => {
         const kind = board[index];
         tile.firstChild.dataset.kind = kind;
@@ -821,11 +1518,14 @@
 
     function reset(mode = currentMode, withTrial = false) {
       if (busy) return;
+      roundModal.hidden = true;
+      const modeChanged = mode !== currentMode;
       currentMode = mode;
       const config = MODES[currentMode];
       previousTurn = null;
       newBoard();
       score = 0;
+      roundBestCombo = 1;
       moves = config.moves;
       selected = null;
       if (withTrial) {
@@ -836,6 +1536,8 @@
       }
       status.textContent = '';
       render();
+      renderProfileAndBoard();
+      if (modeChanged) loadLeaderboard();
     }
 
     const svgNS = 'http://www.w3.org/2000/svg';
@@ -924,12 +1626,11 @@
           'translate(' + targetOffset[0] + 'px,' + targetOffset[1] + 'px)';
       }
 
-      // Trigger swap as soon as finger/pointer drags clearly into neighboring cell.
       if (target !== null && distance >= Math.max(18, gesture.pitch * 0.48)) {
         const { index } = gesture;
         clearDragVisuals();
         gesture = null;
-        try { tiles[index].releasePointerCapture(event.pointerId); } catch { }
+        try { tiles[index].releasePointerCapture(event.pointerId); } catch {}
         haptic(10);
         playSwap(index, target, offset, targetOffset);
       }
@@ -958,14 +1659,16 @@
     grid.onpointerup = event => endGesture(event, false);
     grid.onpointercancel = event => endGesture(event, true);
     grid.onlostpointercapture = event => endGesture(event, true);
+
     undoButton.onclick = () => {
-      if (busy || !previousTurn) return;
-      ({ board, score, moves } = previousTurn);
+      if (busy || !previousTurn || trialStep > 0) return;
+      ({ board, score, moves, roundBestCombo } = previousTurn);
       previousTurn = null;
       selected = null;
       status.textContent = 'Last move undone.';
       render();
     };
+
     modeButtons.forEach(button => {
       button.onclick = () => {
         if (busy || button.dataset.mode === currentMode) return;
@@ -973,23 +1676,55 @@
         reset(button.dataset.mode);
       };
     });
+
     skipTrialButton.onclick = () => {
       if (busy || trialStep === 0) return;
       haptic(8);
       finishTrial('');
       render();
     };
+
     trialButton.onclick = () => {
       if (busy) return;
       haptic(8);
       startTrial();
     };
+
+    soundBtn.onclick = () => {
+      soundOn = !soundOn;
+      saveStore(SOUND_KEY, soundOn ? '1' : '0');
+      renderProfileAndBoard();
+      if (soundOn) playTone(580, 0.08, 'sine', 0.06);
+    };
+
+    playerPill.onclick = () => {
+      playerPill.hidden = true;
+      playerForm.hidden = false;
+      playerInput.value = playerName;
+      playerInput.focus();
+      playerInput.select();
+    };
+
+    playerForm.onsubmit = async event => {
+      event.preventDefault();
+      const next = playerInput.value.trim().slice(0, 20) || 'Player';
+      playerName = next;
+      saveStore(NAME_KEY, playerName);
+      playerForm.hidden = true;
+      playerPill.hidden = false;
+      await syncSession();
+      await loadLeaderboard();
+    };
+
     addEventListener('resize', () => {
       if (trialStep > 0) updateTrialGuide();
     });
+
     restartButton.onclick = () => reset();
-    reset('moderate', !hasSeenTrial());
+    modalReplay.onclick = () => reset();
+
+    reset('moderate', loadStore(TRIAL_KEY) !== '1');
+    syncSession().then(loadLeaderboard);
   </script>
 </body>
-
 </html>

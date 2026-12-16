@@ -1,0 +1,96 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { createApp, sanitizeName } = require('../server');
+
+async function withServer(run) {
+  const app = createApp(':memory:');
+  await new Promise(resolve => app.server.listen(0, resolve));
+  const { port } = app.server.address();
+  const baseUrl = `http://127.0.0.1:${port}`;
+  try {
+    await run(baseUrl);
+  } finally {
+    await app.close();
+  }
+}
+
+test('sanitizeName strips control characters and falls back to Player', () => {
+  assert.equal(sanitizeName('  Suparna\t\n '), 'Suparna');
+  assert.equal(sanitizeName('   '), 'Player');
+  assert.equal(sanitizeName('A'.repeat(30)).length, 20);
+});
+
+test('serves Sugar Swap HTML on / and /sugar-swap.html with valid JS', async () => {
+  await withServer(async baseUrl => {
+    for (const route of ['/', '/sugar-swap.html']) {
+      const res = await fetch(baseUrl + route);
+      assert.equal(res.status, 200);
+      const html = await res.text();
+      assert.match(html, /Sugar Swap/);
+      const match = html.match(/<script>([\s\S]*?)<\/script>/);
+      assert.ok(match, 'inline script present');
+      assert.doesNotThrow(() => new Function(match[1]));
+    }
+  });
+});
+
+test('health, session, score submission, and leaderboard ranking work end-to-end', async () => {
+  await withServer(async baseUrl => {
+    const health = await (await fetch(`${baseUrl}/api/health`)).json();
+    assert.equal(health.ok, true);
+    assert.equal(health.database, 'sqlite');
+
+    const s1 = await (await fetch(`${baseUrl}/api/session`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Suparna' })
+    })).json();
+    assert.equal(s1.ok, true);
+    assert.equal(s1.player.name, 'Suparna');
+    assert.equal(s1.player.games_played, 0);
+
+    const r1 = await fetch(`${baseUrl}/api/scores`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Suparna', mode: 'moderate', score: 980, combo: 3, movesUsed: 20, won: true })
+    });
+    assert.equal(r1.status, 201);
+    const d1 = await r1.json();
+    assert.equal(d1.rank, 1);
+    assert.equal(d1.isNewBest, true);
+    assert.equal(d1.player.best_moderate, 980);
+    assert.equal(d1.player.best_combo, 3);
+
+    const r2 = await fetch(`${baseUrl}/api/scores`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Alex', mode: 'moderate', score: 1240, combo: 4, movesUsed: 20, won: true })
+    });
+    const d2 = await r2.json();
+    assert.equal(d2.rank, 1);
+    assert.equal(d2.leaderboard.entries.length, 2);
+    assert.equal(d2.leaderboard.entries[0].name, 'Alex');
+    assert.equal(d2.leaderboard.entries[1].name, 'Suparna');
+    assert.equal(d2.leaderboard.stats.totalGames, 2);
+  });
+});
+
+test('rejects invalid mode and negative score payloads', async () => {
+  await withServer(async baseUrl => {
+    const badMode = await fetch(`${baseUrl}/api/scores`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Suparna', mode: 'impossible', score: 500 })
+    });
+    assert.equal(badMode.status, 400);
+
+    const badScore = await fetch(`${baseUrl}/api/scores`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Suparna', mode: 'easy', score: -10 })
+    });
+    assert.equal(badScore.status, 400);
+  });
+});

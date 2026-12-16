@@ -1,0 +1,13 @@
+{
+  "name": "sugmath",
+  "version": "1.0.0",
+  "description": "Full-stack Sugar Swap match-3 puzzle game with SQLite leaderboard, player profiles, and touch-first UI.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/api.test.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}
