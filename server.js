@@ -7,6 +7,14 @@ const { DatabaseSync } = require('node:sqlite');
 const VALID_MODES = new Set(['easy', 'moderate', 'hard']);
 const MAX_BODY_BYTES = 16 * 1024;
 const HTML_PATH = path.join(__dirname, 'sugar-swap.html');
+const FOOD_ICONS = {
+  '/assets/foods/food-0.png': path.join(__dirname, 'assets', 'foods', 'food-0.png'),
+  '/assets/foods/food-1.png': path.join(__dirname, 'assets', 'foods', 'food-1.png'),
+  '/assets/foods/food-2.png': path.join(__dirname, 'assets', 'foods', 'food-2.png'),
+  '/assets/foods/food-3.png': path.join(__dirname, 'assets', 'foods', 'food-3.png'),
+  '/assets/foods/food-4.png': path.join(__dirname, 'assets', 'foods', 'food-4.png'),
+  '/assets/foods/food-5.png': path.join(__dirname, 'assets', 'foods', 'food-5.png')
+};
 
 function defaultDbPath() {
   return process.env.VERCEL
@@ -211,6 +219,16 @@ function createApp(dbPath = defaultDbPath()) {
           'Cache-Control': 'no-store'
         });
         res.end(html);
+        return;
+      }
+
+      if (req.method === 'GET' && Object.prototype.hasOwnProperty.call(FOOD_ICONS, url.pathname)) {
+        const img = await fs.promises.readFile(FOOD_ICONS[url.pathname]);
+        res.writeHead(200, {
+          'Content-Type': 'image/png',
+          'Cache-Control': 'public, max-age=86400'
+        });
+        res.end(img);
         return;
       }
 
