@@ -107,3 +107,17 @@ test('rejects invalid mode and negative score payloads', async () => {
     assert.equal(badScore.status, 400);
   });
 });
+
+test('serves all 6 real-life food icon PNG assets', async () => {
+  await withServer(async baseUrl => {
+    for (let i = 0; i < 6; i += 1) {
+      const res = await fetch(`${baseUrl}/assets/foods/food-${i}.png`);
+      assert.equal(res.status, 200);
+      assert.equal(res.headers.get('content-type'), 'image/png');
+      const buf = Buffer.from(await res.arrayBuffer());
+      assert.deepEqual(buf.subarray(0, 4), Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+    }
+    const missing = await fetch(`${baseUrl}/assets/foods/food-99.png`);
+    assert.equal(missing.status, 404);
+  });
+});
