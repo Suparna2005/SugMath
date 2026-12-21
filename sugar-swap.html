@@ -174,52 +174,153 @@
       outline-offset: 2px;
     }
 
-    .modes {
+    .level-bar {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: 38px 1fr 38px;
+      align-items: center;
       gap: 6px;
       padding: 4px;
       margin-bottom: 10px;
       border-radius: 99px;
       background: var(--card-bg);
+      border: 1px solid rgba(182, 146, 255, 0.14);
     }
 
-    .modes button {
+    .level-nav,
+    .level-toggle {
       min-height: 36px;
       border: 0;
       border-radius: 99px;
-      padding: 6px 8px;
       background: transparent;
-      color: var(--ink-soft);
+      color: var(--ink);
       font-weight: 800;
-      font-size: 0.88rem;
-      transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
     }
 
-    .modes button:active:not(:disabled) {
-      transform: scale(0.96);
+    .level-nav {
+      display: grid;
+      place-items: center;
+      font-size: 1.05rem;
+      background: rgba(255, 255, 255, 0.05);
     }
 
-    .modes button[aria-pressed="true"] {
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(60, 26, 107, 0.22);
+    .level-nav:hover:not(:disabled),
+    .level-toggle:hover:not(:disabled) {
+      background: rgba(182, 146, 255, 0.14);
     }
 
-    .modes button[aria-pressed="true"][data-mode="easy"] {
-      background: linear-gradient(135deg, #2fb858, #1c883d);
+    .level-nav:active:not(:disabled),
+    .level-toggle:active:not(:disabled) {
+      transform: scale(0.95);
     }
 
-    .modes button[aria-pressed="true"][data-mode="moderate"] {
-      background: linear-gradient(135deg, #7544c4, #552896);
-    }
-
-    .modes button[aria-pressed="true"][data-mode="hard"] {
-      background: linear-gradient(135deg, #ef3c64, #be1d45);
-    }
-
-    .modes button:disabled {
-      opacity: 0.55;
+    .level-nav:disabled,
+    .level-toggle:disabled {
+      opacity: 0.35;
       cursor: default;
+    }
+
+    .level-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 4px 10px;
+      font-size: 0.9rem;
+    }
+
+    .tier-badge {
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.7rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: #fff;
+      text-transform: uppercase;
+    }
+
+    .tier-badge[data-tier="1"] {
+      background: linear-gradient(135deg, #2fb858, #19823a);
+    }
+
+    .tier-badge[data-tier="2"] {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    }
+
+    .tier-badge[data-tier="3"] {
+      background: linear-gradient(135deg, #a855f7, #6d28d9);
+    }
+
+    .tier-badge[data-tier="4"] {
+      background: linear-gradient(135deg, #f43f5e, #be123c);
+    }
+
+    .level-drawer {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 18px;
+      background: #120922;
+      border: 1px solid rgba(182, 146, 255, 0.18);
+    }
+
+    .level-drawer[hidden] {
+      display: none;
+    }
+
+    .level-pill {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      min-height: 40px;
+      padding: 4px 2px;
+      border-radius: 11px;
+      border: 1px solid rgba(182, 146, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--ink-soft);
+      font-size: 0.84rem;
+      font-weight: 850;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .level-pill:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    .level-pill.cleared {
+      color: #fff;
+      border-color: rgba(255, 212, 71, 0.42);
+      background: rgba(255, 212, 71, 0.09);
+    }
+
+    .level-pill.active {
+      color: #fff;
+      border-color: #c084fc;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.42), rgba(232, 62, 140, 0.35));
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.4);
+    }
+
+    .level-pill .mini-stars {
+      font-size: 0.56rem;
+      line-height: 1;
+      letter-spacing: 0.5px;
+      color: var(--gold);
+    }
+
+    .modal-actions {
+      display: grid;
+      gap: 8px;
+    }
+
+    .modal-card button.secondary {
+      background: var(--card-bg);
+      color: var(--ink);
+      border: 1px solid rgba(182, 146, 255, 0.22);
     }
 
     .stats {
