@@ -174,65 +174,74 @@
       outline-offset: 2px;
     }
 
-    .level-bar {
-      display: grid;
-      grid-template-columns: 38px 1fr 38px;
-      align-items: center;
-      gap: 6px;
-      padding: 4px;
+    .roadmap-card {
       margin-bottom: 10px;
-      border-radius: 99px;
-      background: var(--card-bg);
-      border: 1px solid rgba(182, 146, 255, 0.14);
+      padding: 8px 10px 9px;
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(25, 16, 44, 0.96), rgba(15, 9, 28, 0.96));
+      border: 1px solid rgba(182, 146, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
 
-    .level-nav,
-    .level-toggle {
-      min-height: 36px;
-      border: 0;
-      border-radius: 99px;
-      background: transparent;
+    .roadmap-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+      flex-wrap: wrap;
+    }
+
+    .roadmap-current {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.88rem;
+      font-weight: 850;
       color: var(--ink);
+    }
+
+    .roadmap-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.72rem;
       font-weight: 800;
-      transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
+      color: var(--ink-soft);
     }
 
-    .level-nav {
-      display: grid;
-      place-items: center;
-      font-size: 1.05rem;
-      background: rgba(255, 255, 255, 0.05);
+    .road-dest {
+      color: #ffd447;
     }
 
-    .level-nav:hover:not(:disabled),
-    .level-toggle:hover:not(:disabled) {
-      background: rgba(182, 146, 255, 0.14);
+    .road-expand {
+      border: 1px solid rgba(182, 146, 255, 0.24);
+      border-radius: 99px;
+      padding: 2px 9px;
+      background: rgba(139, 92, 246, 0.16);
+      color: var(--ink);
+      font-size: 0.7rem;
+      font-weight: 800;
+      transition: background 0.15s ease, transform 0.1s ease;
     }
 
-    .level-nav:active:not(:disabled),
-    .level-toggle:active:not(:disabled) {
+    .road-expand:hover:not(:disabled) {
+      background: rgba(139, 92, 246, 0.3);
+    }
+
+    .road-expand:active:not(:disabled) {
       transform: scale(0.95);
     }
 
-    .level-nav:disabled,
-    .level-toggle:disabled {
-      opacity: 0.35;
+    .road-expand:disabled {
+      opacity: 0.45;
       cursor: default;
-    }
-
-    .level-toggle {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 4px 10px;
-      font-size: 0.9rem;
     }
 
     .tier-badge {
       padding: 2px 8px;
       border-radius: 99px;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 900;
       letter-spacing: 0.02em;
       color: #fff;
@@ -255,78 +264,181 @@
       background: linear-gradient(135deg, #f43f5e, #be123c);
     }
 
-    .level-drawer {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      padding: 10px;
-      margin-bottom: 10px;
-      border-radius: 18px;
-      background: #120922;
-      border: 1px solid rgba(182, 146, 255, 0.18);
+    .roadmap-track {
+      display: flex;
+      align-items: center;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 12px 6px 6px;
+      border-radius: 13px;
+      background: #0d061a;
+      border: 1px solid rgba(182, 146, 255, 0.12);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(139, 92, 246, 0.45) transparent;
+      -webkit-overflow-scrolling: touch;
     }
 
-    .level-drawer[hidden] {
+    .roadmap-track::-webkit-scrollbar {
+      height: 5px;
+    }
+
+    .roadmap-track::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.45);
+      border-radius: 99px;
+    }
+
+    .roadmap-track.is-expanded {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px 4px;
+      overflow-x: visible;
+      padding: 14px 8px 10px;
+    }
+
+    .road-step {
+      position: relative;
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+    }
+
+    .roadmap-track.is-expanded .road-step {
+      justify-content: center;
+    }
+
+    .road-step:nth-child(even) .road-node-wrap {
+      transform: translateY(-4px);
+    }
+
+    .road-step:nth-child(odd) .road-node-wrap {
+      transform: translateY(4px);
+    }
+
+    .roadmap-track.is-expanded .road-step .road-node-wrap {
+      transform: none;
+    }
+
+    .road-link {
+      width: 18px;
+      height: 3px;
+      flex-shrink: 0;
+      border-top: 2.5px dashed rgba(182, 146, 255, 0.28);
+      margin: 0 1px 10px;
+    }
+
+    .road-link.crossed {
+      border-top: 0;
+      height: 3px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #2fb858, #a855f7);
+      box-shadow: 0 0 8px rgba(168, 85, 247, 0.55);
+    }
+
+    .roadmap-track.is-expanded .road-link {
       display: none;
     }
 
-    .level-pill {
+    .road-node-wrap {
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 1px;
-      min-height: 40px;
-      padding: 4px 2px;
-      border-radius: 11px;
-      border: 1px solid rgba(182, 146, 255, 0.14);
-      background: rgba(255, 255, 255, 0.04);
+      gap: 2px;
+      min-width: 36px;
+    }
+
+    .road-here {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 1px 4px;
+      border-radius: 6px;
+      background: #ffd447;
+      color: #160929;
+      font-size: 0.5rem;
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: 0.03em;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+    }
+
+    .road-node {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 900;
+      border: 2px solid rgba(182, 146, 255, 0.26);
+      background: #170e29;
       color: var(--ink-soft);
-      font-size: 0.84rem;
-      font-weight: 850;
-      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     }
 
-    .level-pill:active:not(:disabled) {
-      transform: scale(0.94);
+    .road-node:active:not(:disabled) {
+      transform: scale(0.92);
     }
 
-    .level-pill.cleared {
+    .road-node.crossed {
+      border-color: #34d399;
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.32), rgba(22, 13, 40, 0.95));
+      color: #ecfdf5;
+    }
+
+    .road-node.unlocked {
+      border-color: #a855f7;
+      background: linear-gradient(145deg, rgba(139, 92, 246, 0.28), rgba(22, 13, 40, 0.95));
       color: #fff;
-      border-color: rgba(255, 212, 71, 0.42);
-      background: rgba(255, 212, 71, 0.09);
     }
 
-    .level-pill.active {
+    .road-node.active {
+      border-color: #f472b6;
+      background: linear-gradient(135deg, #8b5cf6, #ec4899);
       color: #fff;
-      border-color: #c084fc;
-      background: linear-gradient(135deg, rgba(139, 92, 246, 0.42), rgba(232, 62, 140, 0.35));
-      box-shadow: 0 0 12px rgba(139, 92, 246, 0.4);
+      box-shadow: 0 0 14px rgba(236, 72, 153, 0.65);
     }
 
-    .level-pill .mini-stars {
+    .road-node.locked {
+      border-style: dashed;
+      border-color: rgba(182, 146, 255, 0.2);
+      background: rgba(255, 255, 255, 0.03);
+      color: rgba(174, 154, 212, 0.65);
+      cursor: not-allowed;
+    }
+
+    .road-node.goal-node {
+      border-color: rgba(255, 212, 71, 0.55);
+    }
+
+    .road-lock {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
       font-size: 0.56rem;
       line-height: 1;
-      letter-spacing: 0.5px;
-      color: var(--gold);
+      pointer-events: none;
     }
 
-    .level-nav.locked {
-      opacity: 0.45;
-      font-size: 0.85rem;
-      cursor: not-allowed;
-    }
-
-    .level-pill.locked {
-      opacity: 0.42;
-      cursor: not-allowed;
-      border-color: rgba(182, 146, 255, 0.08);
-    }
-
-    .level-pill.locked .mini-stars {
+    .road-sub {
+      font-size: 0.52rem;
+      font-weight: 800;
+      line-height: 1;
       color: var(--ink-soft);
-      font-size: 0.65rem;
+      white-space: nowrap;
+    }
+
+    .road-sub.stars {
+      color: var(--gold);
+      letter-spacing: 0.4px;
+    }
+
+    .road-sub.dest {
+      color: #ffd447;
     }
 
     .modal-actions {
@@ -1015,16 +1127,20 @@
         </div>
       </header>
 
-      <div class="level-bar" role="region" aria-label="Level selector">
-        <button id="prev-level" class="level-nav" type="button" aria-label="Previous level">‹</button>
-        <button id="level-toggle" class="level-toggle" type="button" aria-expanded="false" aria-controls="level-drawer">
-          <span id="level-label">Level 1 / 20</span>
-          <span id="tier-badge" class="tier-badge" data-tier="1">Starter</span>
-        </button>
-        <button id="next-level" class="level-nav" type="button" aria-label="Next level">›</button>
-      </div>
-
-      <div id="level-drawer" class="level-drawer" role="region" aria-label="Choose level 1 to 20" hidden></div>
+      <section class="roadmap-card" aria-label="Level roadmap">
+        <div class="roadmap-head">
+          <span class="roadmap-current">
+            <span id="level-label">Level 1 / 20</span>
+            <span id="tier-badge" class="tier-badge" data-tier="1">Starter</span>
+          </span>
+          <span class="roadmap-meta">
+            <span id="road-crossed">0/20 crossed</span>
+            <span class="road-dest">🏆 Lv 20</span>
+            <button id="road-expand" class="road-expand" type="button" aria-expanded="false" aria-controls="roadmap-track">Full Map</button>
+          </span>
+        </div>
+        <div id="roadmap-track" class="roadmap-track" role="list" aria-label="Journey from Level 1 to Level 20"></div>
+      </section>
 
       <div class="stats">
         <span id="score-card" class="stat-card">Score <b id="score">0</b></span>
@@ -1144,12 +1260,11 @@
     const trialBar = document.querySelector('#trial-bar');
     const trialText = document.querySelector('#trial-text');
     const skipTrialButton = document.querySelector('#skip-trial');
-    const prevLevelButton = document.querySelector('#prev-level');
-    const nextLevelButton = document.querySelector('#next-level');
-    const levelToggle = document.querySelector('#level-toggle');
     const levelLabel = document.querySelector('#level-label');
     const tierBadge = document.querySelector('#tier-badge');
-    const levelDrawer = document.querySelector('#level-drawer');
+    const roadCrossed = document.querySelector('#road-crossed');
+    const roadExpand = document.querySelector('#road-expand');
+    const roadmapTrack = document.querySelector('#roadmap-track');
     const scoreCard = document.querySelector('#score-card');
     const movesCard = document.querySelector('#moves-card');
     const goalProgress = document.querySelector('#goal-progress');
@@ -1233,45 +1348,90 @@
       saveProgress();
     }
 
-    function renderLevelDrawer() {
-      levelDrawer.innerHTML = '';
-      LEVELS.forEach(cfg => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
+    function renderRoadmap() {
+      const crossedCount = Object.keys(levelProgress.stars).filter(k => Number(levelProgress.stars[k]) > 0).length;
+      roadCrossed.textContent = crossedCount + '/' + MAX_LEVEL + ' crossed';
+      roadmapTrack.innerHTML = '';
+      let activeWrap = null;
+
+      LEVELS.forEach((cfg, idx) => {
+        const step = document.createElement('div');
+        step.className = 'road-step';
+        step.setAttribute('role', 'listitem');
+
+        if (idx > 0) {
+          const link = document.createElement('span');
+          const linkCrossed = cfg.level <= levelProgress.unlocked;
+          link.className = 'road-link' + (linkCrossed ? ' crossed' : '');
+          link.setAttribute('aria-hidden', 'true');
+          step.append(link);
+        }
+
         const unlocked = cfg.level <= levelProgress.unlocked;
         const earned = Number(levelProgress.stars[cfg.level] || 0);
-        btn.className = 'level-pill' +
-          (cfg.level === currentLevel ? ' active' : '') +
-          (earned > 0 ? ' cleared' : '') +
-          (!unlocked ? ' locked' : '');
+        const isCurrent = cfg.level === currentLevel;
+        const isFinal = cfg.level === MAX_LEVEL;
+
+        const wrap = document.createElement('div');
+        wrap.className = 'road-node-wrap';
+
+        if (isCurrent) {
+          const here = document.createElement('span');
+          here.className = 'road-here';
+          here.textContent = 'YOU';
+          wrap.append(here);
+          activeWrap = wrap;
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'road-node ' +
+          (isCurrent ? 'active' : earned > 0 ? 'crossed' : unlocked ? 'unlocked' : 'locked') +
+          (isFinal ? ' goal-node' : '');
+        btn.textContent = String(cfg.level);
         btn.disabled = busy;
         btn.setAttribute('aria-disabled', String(busy || !unlocked));
         btn.setAttribute('aria-label', 'Level ' + cfg.level + ', ' + getSection(cfg.tier).name +
-          (!unlocked ? ', locked' : earned > 0 ? ', ' + earned + ' stars' : ''));
-        if (!unlocked) btn.title = 'Complete Level ' + (cfg.level - 1) + ' to unlock';
-
-        const num = document.createElement('span');
-        num.textContent = cfg.level;
-        const stars = document.createElement('span');
-        stars.className = 'mini-stars';
-        stars.textContent = !unlocked ? '🔒' : (earned > 0 ? '★'.repeat(earned) : getSection(cfg.tier).name.slice(0, 3));
-        btn.append(num, stars);
+          (isFinal ? ', final destination' : '') +
+          (!unlocked ? ', locked' : earned > 0 ? ', crossed ' + earned + ' stars' : ', ready'));
+        if (!unlocked) {
+          btn.title = 'Complete Level ' + (cfg.level - 1) + ' to unlock Level ' + cfg.level;
+          const lock = document.createElement('span');
+          lock.className = 'road-lock';
+          lock.textContent = '🔒';
+          lock.setAttribute('aria-hidden', 'true');
+          btn.append(lock);
+        }
 
         btn.onclick = () => {
           if (busy) return;
           if (!unlocked) {
             haptic([12, 20, 12]);
             playSound('bad');
-            status.textContent = 'Complete Level ' + (cfg.level - 1) + ' to unlock Level ' + cfg.level + '!';
+            status.textContent = 'Complete Level ' + (cfg.level - 1) + ' to cross to Level ' + cfg.level + '!';
             return;
           }
+          if (cfg.level === currentLevel) return;
           haptic(8);
-          levelDrawer.hidden = true;
-          levelToggle.setAttribute('aria-expanded', 'false');
           reset(cfg.level);
         };
-        levelDrawer.append(btn);
+
+        const sub = document.createElement('span');
+        sub.className = 'road-sub' + (earned > 0 ? ' stars' : isFinal ? ' dest' : '');
+        sub.textContent = earned > 0
+          ? '★'.repeat(earned)
+          : isFinal
+            ? '🏆 Final'
+            : getSection(cfg.tier).name.slice(0, 3);
+
+        wrap.append(btn, sub);
+        step.append(wrap);
+        roadmapTrack.append(step);
       });
+
+      if (activeWrap && !roadmapTrack.classList.contains('is-expanded') && activeWrap.scrollIntoView) {
+        try { activeWrap.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } catch { }
+      }
     }
 
     const randomCandy = () => Math.floor(Math.random() * getLevelConfig(currentLevel).candies);
@@ -2023,16 +2183,7 @@
       const section = getSection(cfg.tier);
       restartButton.disabled = busy;
       trialButton.disabled = busy;
-      const nextLocked = currentLevel >= levelProgress.unlocked && currentLevel < MAX_LEVEL;
-      prevLevelButton.disabled = busy || currentLevel <= 1;
-      nextLevelButton.disabled = busy || currentLevel >= MAX_LEVEL;
-      nextLevelButton.classList.toggle('locked', nextLocked);
-      nextLevelButton.setAttribute('aria-disabled', String(busy || currentLevel >= levelProgress.unlocked));
-      nextLevelButton.textContent = nextLocked ? '🔒' : '›';
-      nextLevelButton.title = nextLocked
-        ? 'Complete Level ' + currentLevel + ' to unlock Level ' + (currentLevel + 1)
-        : 'Next level';
-      levelToggle.disabled = busy;
+      roadExpand.disabled = busy;
       levelLabel.textContent = 'Level ' + cfg.level + ' / ' + MAX_LEVEL;
       tierBadge.textContent = section.name;
       tierBadge.dataset.tier = cfg.tier;
@@ -2065,7 +2216,7 @@
         tile.setAttribute('aria-pressed', selected === index);
         tile.setAttribute('aria-disabled', busy || moves === 0);
       });
-      renderLevelDrawer();
+      renderRoadmap();
       updateTrialGuide();
     }
 
@@ -2224,30 +2375,12 @@
     grid.onpointercancel = event => endGesture(event, true);
     grid.onlostpointercapture = event => endGesture(event, true);
 
-    prevLevelButton.onclick = () => {
-      if (busy || currentLevel <= 1) return;
-      haptic(8);
-      reset(currentLevel - 1);
-    };
-
-    nextLevelButton.onclick = () => {
-      if (busy || currentLevel >= MAX_LEVEL) return;
-      if (currentLevel >= levelProgress.unlocked) {
-        haptic([12, 20, 12]);
-        playSound('bad');
-        status.textContent = 'Complete Level ' + currentLevel + ' to unlock Level ' + (currentLevel + 1) + '!';
-        return;
-      }
-      haptic(8);
-      reset(currentLevel + 1);
-    };
-
-    levelToggle.onclick = () => {
+    roadExpand.onclick = () => {
       if (busy) return;
       haptic(6);
-      const opening = levelDrawer.hidden;
-      levelDrawer.hidden = !opening;
-      levelToggle.setAttribute('aria-expanded', String(opening));
+      const expanded = roadmapTrack.classList.toggle('is-expanded');
+      roadExpand.setAttribute('aria-expanded', String(expanded));
+      roadExpand.textContent = expanded ? 'Compact' : 'Full Map';
     };
 
     skipTrialButton.onclick = () => {

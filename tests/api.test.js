@@ -156,7 +156,8 @@ test('records and validates levels 1 through 20 and serves strictly harder progr
       assert.ok(levels[i].goal > levels[i - 1].goal, `level ${levels[i].level} goal increases`);
     }
     assert.match(html, /computeUnlocked/);
-    assert.match(html, /currentLevel >= levelProgress\.unlocked/);
+    assert.match(html, /renderRoadmap/);
+    assert.match(html, /cfg\.level <= levelProgress\.unlocked/);
     assert.match(html, /Math\.min\(Math\.max\(1, Number\(level\) \|\| 1\), levelProgress\.unlocked\)/);
   });
 });
