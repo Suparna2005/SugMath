@@ -475,6 +475,79 @@
       -webkit-user-drag: none;
     }
 
+    .tile.is-bomb {
+      border-color: rgba(255, 168, 52, 0.72);
+      background: radial-gradient(circle, rgba(255, 122, 34, 0.3) 0%, rgba(255, 58, 22, 0.08) 72%, rgba(255, 255, 255, 0.04) 100%);
+      animation: bombBeacon 1.25s ease-in-out infinite;
+    }
+
+    .tile.is-bomb .candy {
+      filter: drop-shadow(0 0 9px rgba(255, 145, 38, 0.8)) drop-shadow(0 4px 5px rgba(8, 2, 18, 0.85));
+      animation: bombFuse 1.05s ease-in-out infinite;
+    }
+
+    @keyframes bombBeacon {
+
+      0%,
+      100% {
+        box-shadow: 0 0 8px rgba(255, 122, 34, 0.45), inset 0 0 8px rgba(255, 174, 52, 0.22);
+      }
+
+      50% {
+        box-shadow: 0 0 18px rgba(255, 148, 38, 0.85), inset 0 0 12px rgba(255, 200, 82, 0.4);
+      }
+    }
+
+    @keyframes bombFuse {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.07);
+      }
+    }
+
+    #board.crash-shake {
+      animation: crashShake 0.44s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes crashShake {
+      0% {
+        transform: translate(0, 0) rotate(0deg);
+      }
+
+      14% {
+        transform: translate(-7px, 5px) rotate(-1.1deg);
+      }
+
+      28% {
+        transform: translate(7px, -6px) rotate(1.1deg);
+      }
+
+      42% {
+        transform: translate(-6px, -4px) rotate(-0.8deg);
+      }
+
+      58% {
+        transform: translate(5px, 4px) rotate(0.7deg);
+      }
+
+      74% {
+        transform: translate(-3px, 2px) rotate(-0.4deg);
+      }
+
+      88% {
+        transform: translate(2px, -2px) rotate(0.2deg);
+      }
+
+      100% {
+        transform: translate(0, 0) rotate(0deg);
+      }
+    }
+
     #fx-layer {
       position: absolute;
       inset: 0;
@@ -498,6 +571,61 @@
     .float-pop.combo {
       font-size: 1.2rem;
       color: #ffe566;
+    }
+
+    .float-pop.boom {
+      font-size: 1.48rem;
+      letter-spacing: 0.02em;
+      color: #fff2a6;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.92), 0 0 18px rgba(255, 102, 24, 0.95);
+    }
+
+    .blast-flash {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      background: radial-gradient(circle at var(--bx, 50%) var(--by, 50%), rgba(255, 242, 168, 0.72), rgba(255, 108, 28, 0.34) 45%, transparent 78%);
+      animation: blastFlash 0.34s ease-out forwards;
+    }
+
+    @keyframes blastFlash {
+      0% {
+        opacity: 1;
+      }
+
+      100% {
+        opacity: 0;
+      }
+    }
+
+    .shockwave {
+      position: absolute;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 214, 92, 0.95);
+      box-shadow: 0 0 22px rgba(255, 118, 32, 0.9), inset 0 0 16px rgba(255, 224, 130, 0.65);
+      transform: translate(-50%, -50%) scale(0.2);
+      animation: shockwaveExpand 0.48s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+    }
+
+    @keyframes shockwaveExpand {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.2);
+      }
+
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(var(--sw-scale, 2.7));
+      }
+    }
+
+    .spark.debris {
+      width: 11px;
+      height: 11px;
+      box-shadow: 0 0 8px rgba(255, 166, 48, 0.9);
+      animation: sparkFly 0.62s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
     }
 
     @keyframes popRise {
@@ -676,6 +804,11 @@
       .tile.trial-hint,
       .tile.trial-swap-a .candy,
       .tile.trial-swap-b .candy,
+      .tile.is-bomb,
+      .tile.is-bomb .candy,
+      #board.crash-shake,
+      .shockwave,
+      .blast-flash,
       .stat-card.low-moves {
         animation: none;
       }
