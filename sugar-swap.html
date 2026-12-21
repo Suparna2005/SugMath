@@ -1145,6 +1145,7 @@
 
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const TRIAL_KEY = 'sugarSwapTrialSeen';
+    const PROGRESS_KEY = 'sugarSwapLevelProgress';
 
     let currentLevel = 1;
     let board, frost, score, moves, selected, gesture;
@@ -1160,6 +1161,75 @@
 
     function saveStore(key, value) {
       try { localStorage.setItem(key, value); } catch { }
+    }
+
+    function loadProgress() {
+      try {
+        const parsed = JSON.parse(loadStore(PROGRESS_KEY) || '{}');
+        return {
+          currentLevel: Math.min(Math.max(1, Number(parsed.currentLevel) || 1), MAX_LEVEL),
+          unlocked: Math.min(Math.max(1, Number(parsed.unlocked) || 1), MAX_LEVEL),
+          stars: parsed.stars && typeof parsed.stars === 'object' ? parsed.stars : {}
+        };
+      } catch {
+        return { currentLevel: 1, unlocked: 1, stars: {} };
+      }
+    }
+
+    let levelProgress = loadProgress();
+    currentLevel = levelProgress.currentLevel;
+
+    function saveProgress() {
+      levelProgress.currentLevel = currentLevel;
+      saveStore(PROGRESS_KEY, JSON.stringify(levelProgress));
+    }
+
+    function starsCountFor(finalScore, goal) {
+      if (finalScore >= goal * 1.35) return 3;
+      if (finalScore >= goal) return 2;
+      if (finalScore >= goal * 0.5) return 1;
+      return 0;
+    }
+
+    function recordLevelResult(level, finalScore, goal, won) {
+      const earned = won ? Math.max(1, starsCountFor(finalScore, goal)) : 0;
+      const prev = Number(levelProgress.stars[level] || 0);
+      if (earned > prev) levelProgress.stars[level] = earned;
+      if (won) {
+        levelProgress.unlocked = Math.max(levelProgress.unlocked, Math.min(MAX_LEVEL, level + 1));
+      }
+      saveProgress();
+    }
+
+    function renderLevelDrawer() {
+      levelDrawer.innerHTML = '';
+      LEVELS.forEach(cfg => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const earned = Number(levelProgress.stars[cfg.level] || 0);
+        btn.className = 'level-pill' +
+          (cfg.level === currentLevel ? ' active' : '') +
+          (earned > 0 ? ' cleared' : '');
+        btn.disabled = busy;
+        btn.setAttribute('aria-label', 'Level ' + cfg.level + ', ' + getSection(cfg.tier).name +
+          (earned > 0 ? ', ' + earned + ' stars' : ''));
+
+        const num = document.createElement('span');
+        num.textContent = cfg.level;
+        const stars = document.createElement('span');
+        stars.className = 'mini-stars';
+        stars.textContent = earned > 0 ? '★'.repeat(earned) : getSection(cfg.tier).name.slice(0, 3);
+        btn.append(num, stars);
+
+        btn.onclick = () => {
+          if (busy) return;
+          haptic(8);
+          levelDrawer.hidden = true;
+          levelToggle.setAttribute('aria-expanded', 'false');
+          reset(cfg.level);
+        };
+        levelDrawer.append(btn);
+      });
     }
 
     const randomCandy = () => Math.floor(Math.random() * getLevelConfig(currentLevel).candies);
