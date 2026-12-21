@@ -312,6 +312,12 @@
       color: var(--gold);
     }
 
+    .level-nav.locked {
+      opacity: 0.45;
+      font-size: 0.85rem;
+      cursor: not-allowed;
+    }
+
     .level-pill.locked {
       opacity: 0.42;
       cursor: not-allowed;
@@ -1156,7 +1162,7 @@
 
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const TRIAL_KEY = 'sugarSwapTrialSeen';
-    const PROGRESS_KEY = 'sugarSwapLevelProgress';
+    const PROGRESS_KEY = 'sugarSwapLevelProgressV2';
 
     let currentLevel = 1;
     let board, frost, score, moves, selected, gesture;
@@ -1174,14 +1180,28 @@
       try { localStorage.setItem(key, value); } catch { }
     }
 
+    function computeUnlocked(stars) {
+      let unlocked = 1;
+      while (unlocked < MAX_LEVEL && Number(stars[unlocked] || 0) > 0) {
+        unlocked++;
+      }
+      return unlocked;
+    }
+
     function loadProgress() {
       try {
         const parsed = JSON.parse(loadStore(PROGRESS_KEY) || '{}');
-        const unlocked = Math.min(Math.max(1, Number(parsed.unlocked) || 1), MAX_LEVEL);
+        const rawStars = parsed.stars && typeof parsed.stars === 'object' ? parsed.stars : {};
+        const stars = {};
+        for (let lvl = 1; lvl <= MAX_LEVEL; lvl++) {
+          const val = Number(rawStars[lvl] || 0);
+          if (val > 0) stars[lvl] = Math.min(3, Math.floor(val));
+        }
+        const unlocked = computeUnlocked(stars);
         return {
           currentLevel: Math.min(Math.max(1, Number(parsed.currentLevel) || 1), unlocked),
           unlocked,
-          stars: parsed.stars && typeof parsed.stars === 'object' ? parsed.stars : {}
+          stars
         };
       } catch {
         return { currentLevel: 1, unlocked: 1, stars: {} };
@@ -1192,7 +1212,8 @@
     currentLevel = levelProgress.currentLevel;
 
     function saveProgress() {
-      levelProgress.currentLevel = currentLevel;
+      levelProgress.unlocked = computeUnlocked(levelProgress.stars);
+      levelProgress.currentLevel = Math.min(Math.max(1, currentLevel), levelProgress.unlocked);
       saveStore(PROGRESS_KEY, JSON.stringify(levelProgress));
     }
 
@@ -1204,12 +1225,11 @@
     }
 
     function recordLevelResult(level, finalScore, goal, won) {
-      const earned = won ? Math.max(1, starsCountFor(finalScore, goal)) : 0;
+      if (!won) return;
+      const earned = Math.max(1, starsCountFor(finalScore, goal));
       const prev = Number(levelProgress.stars[level] || 0);
       if (earned > prev) levelProgress.stars[level] = earned;
-      if (won) {
-        levelProgress.unlocked = Math.max(levelProgress.unlocked, Math.min(MAX_LEVEL, level + 1));
-      }
+      levelProgress.unlocked = computeUnlocked(levelProgress.stars);
       saveProgress();
     }
 
@@ -1224,7 +1244,7 @@
           (cfg.level === currentLevel ? ' active' : '') +
           (earned > 0 ? ' cleared' : '') +
           (!unlocked ? ' locked' : '');
-        btn.disabled = busy || !unlocked;
+        btn.disabled = busy;
         btn.setAttribute('aria-disabled', String(busy || !unlocked));
         btn.setAttribute('aria-label', 'Level ' + cfg.level + ', ' + getSection(cfg.tier).name +
           (!unlocked ? ', locked' : earned > 0 ? ', ' + earned + ' stars' : ''));
@@ -1238,7 +1258,13 @@
         btn.append(num, stars);
 
         btn.onclick = () => {
-          if (busy || !unlocked) return;
+          if (busy) return;
+          if (!unlocked) {
+            haptic([12, 20, 12]);
+            playSound('bad');
+            status.textContent = 'Complete Level ' + (cfg.level - 1) + ' to unlock Level ' + cfg.level + '!';
+            return;
+          }
           haptic(8);
           levelDrawer.hidden = true;
           levelToggle.setAttribute('aria-expanded', 'false');
@@ -1997,11 +2023,15 @@
       const section = getSection(cfg.tier);
       restartButton.disabled = busy;
       trialButton.disabled = busy;
+      const nextLocked = currentLevel >= levelProgress.unlocked && currentLevel < MAX_LEVEL;
       prevLevelButton.disabled = busy || currentLevel <= 1;
-      nextLevelButton.disabled = busy || currentLevel >= levelProgress.unlocked;
-      nextLevelButton.title = currentLevel >= levelProgress.unlocked && currentLevel < MAX_LEVEL
+      nextLevelButton.disabled = busy || currentLevel >= MAX_LEVEL;
+      nextLevelButton.classList.toggle('locked', nextLocked);
+      nextLevelButton.setAttribute('aria-disabled', String(busy || currentLevel >= levelProgress.unlocked));
+      nextLevelButton.textContent = nextLocked ? '🔒' : '›';
+      nextLevelButton.title = nextLocked
         ? 'Complete Level ' + currentLevel + ' to unlock Level ' + (currentLevel + 1)
-        : '';
+        : 'Next level';
       levelToggle.disabled = busy;
       levelLabel.textContent = 'Level ' + cfg.level + ' / ' + MAX_LEVEL;
       tierBadge.textContent = section.name;
@@ -2201,7 +2231,13 @@
     };
 
     nextLevelButton.onclick = () => {
-      if (busy || currentLevel >= levelProgress.unlocked) return;
+      if (busy || currentLevel >= MAX_LEVEL) return;
+      if (currentLevel >= levelProgress.unlocked) {
+        haptic([12, 20, 12]);
+        playSound('bad');
+        status.textContent = 'Complete Level ' + currentLevel + ' to unlock Level ' + (currentLevel + 1) + '!';
+        return;
+      }
       haptic(8);
       reset(currentLevel + 1);
     };
