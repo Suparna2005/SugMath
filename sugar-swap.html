@@ -1329,6 +1329,9 @@
         playTone(base * 1.25, 0.14, 'triangle', 0.06, 0.05);
       } else if (kind === 'forge') {
         [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.13, 'triangle', 0.07, i * 0.035));
+      } else if (kind === 'ice') {
+        playTone(1320, 0.06, 'triangle', 0.06);
+        playTone(1760, 0.08, 'sine', 0.05, 0.03);
       } else if (kind === 'boom') {
         playExplosion(combo);
       } else if (kind === 'win') {
@@ -1416,10 +1419,12 @@
     function findMove() {
       let bombFallback = null;
       for (let index = 0; index < board.length; index++) {
+        if (frost && frost[index] > 0) continue;
         const neighbors = [];
         if (index % size < size - 1) neighbors.push(index + 1);
         if (index + size < board.length) neighbors.push(index + size);
         for (const neighbor of neighbors) {
+          if (frost && frost[neighbor] > 0) continue;
           if (board[index] === BOMB || board[neighbor] === BOMB) {
             if (!bombFallback) bombFallback = [index, neighbor];
             continue;
@@ -1434,6 +1439,7 @@
     }
 
     function newBoard() {
+      frost = buildFrostLayout(getLevelConfig(currentLevel));
       do {
         board = [];
         for (let index = 0; index < size * size; index++) {
@@ -1623,6 +1629,43 @@
       }
     }
 
+    function spawnFrostFX(cells) {
+      if (reducedMotion.matches || cells.length === 0) return;
+      const boardRect = grid.getBoundingClientRect();
+      cells.forEach(cell => {
+        const r = tiles[cell].getBoundingClientRect();
+        const x = r.left - boardRect.left + r.width / 2;
+        const y = r.top - boardRect.top + r.height / 2;
+        for (let i = 0; i < 4; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 14 + Math.random() * 24;
+          const shard = document.createElement('span');
+          shard.className = 'spark ice';
+          shard.style.left = x + 'px';
+          shard.style.top = y + 'px';
+          shard.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+          shard.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+          fxLayer.append(shard);
+          setTimeout(() => shard.remove(), 580);
+        }
+      });
+    }
+
+    function shatterFrost(cells, fullClear = false) {
+      const broken = [];
+      cells.forEach(cell => {
+        if (frost && frost[cell] > 0) {
+          frost[cell] = fullClear ? 0 : Math.max(0, frost[cell] - 1);
+          broken.push(cell);
+        }
+      });
+      if (broken.length > 0) {
+        playSound('ice');
+        spawnFrostFX(broken);
+      }
+      return broken.length;
+    }
+
     async function runCascade(initialAnalysis, countScore, initialCombo = 0) {
       let analysis = initialAnalysis;
       let combo = initialCombo;
@@ -1634,10 +1677,11 @@
         playSound('match', combo);
         if (forgedBomb) playSound('forge');
 
+        const frostHits = shatterFrost(matched, false);
         let gained = 0;
         if (countScore) {
           const bonus = matched.size >= 4 ? (matched.size - 3) * 25 : 0;
-          gained = matched.size * 10 * combo + bonus;
+          gained = matched.size * 10 * combo + bonus + frostHits * 25;
           score += gained;
           roundBestCombo = Math.max(roundBestCombo, combo);
         }
@@ -1685,11 +1729,12 @@
       haptic([35, 20, 75]);
       playSound('boom', epicenters.length);
 
+      const frostHits = shatterFrost(blastCells, true);
       let gained = 0;
       if (countScore) {
         const megaBonus = epicenters.some(e => e.radius >= 2) ? 140 : 60;
         const chainBonus = (epicenters.length - 1) * 80;
-        gained = blastCells.size * 22 + megaBonus + chainBonus;
+        gained = blastCells.size * 22 + megaBonus + chainBonus + frostHits * 35;
         score += gained;
       }
 
@@ -1720,6 +1765,14 @@
 
     async function choose(index) {
       if (busy || moves === 0) return;
+      if (frost[index] > 0) {
+        selected = null;
+        haptic([12, 20, 12]);
+        playSound('bad');
+        status.textContent = 'Ice shield locked — match or bomb it to break!';
+        render();
+        return;
+      }
       const first = selected;
       const adjacent = first !== null && (
         Math.abs(first - index) === size ||
@@ -1983,6 +2036,12 @@
       tile.onpointerdown = event => {
         if (busy || moves === 0 || gesture || !event.isPrimary) return;
         if (event.pointerType === 'mouse' && event.button !== 0) return;
+        if (frost[index] > 0) {
+          haptic([12, 20, 12]);
+          playSound('bad');
+          status.textContent = 'Ice shield locked — match or bomb it to break!';
+          return;
+        }
         clearTrialSwapClasses();
         const pitch = tiles[1].getBoundingClientRect().left - tiles[0].getBoundingClientRect().left;
         gesture = {
@@ -2027,8 +2086,9 @@
       const step = Math.sign(horizontal ? dx : dy);
       const row = Math.floor(gesture.index / size) + (horizontal ? 0 : step);
       const col = gesture.index % size + (horizontal ? step : 0);
-      const inBounds = step !== 0 && row >= 0 && row < size && col >= 0 && col < size;
-      const target = inBounds ? row * size + col : null;
+      const rawTarget = row * size + col;
+      const inBounds = step !== 0 && row >= 0 && row < size && col >= 0 && col < size && frost[rawTarget] === 0;
+      const target = inBounds ? rawTarget : null;
       const maxTravel = inBounds ? gesture.pitch : gesture.pitch * 0.22;
       const travel = Math.min(Math.abs(horizontal ? dx : dy), maxTravel) * step;
       const offset = horizontal ? [travel, 0] : [0, travel];
