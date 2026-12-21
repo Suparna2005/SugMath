@@ -1131,10 +1131,6 @@
     const trialBar = document.querySelector('#trial-bar');
     const trialText = document.querySelector('#trial-text');
     const skipTrialButton = document.querySelector('#skip-trial');
-    const levelLabel = document.querySelector('#level-label');
-    const tierBadge = document.querySelector('#tier-badge');
-    const roadCrossed = document.querySelector('#road-crossed');
-    const roadExpand = document.querySelector('#road-expand');
     const roadmapTrack = document.querySelector('#roadmap-track');
     const scoreCard = document.querySelector('#score-card');
     const movesCard = document.querySelector('#moves-card');
@@ -1220,8 +1216,6 @@
     }
 
     function renderRoadmap() {
-      const crossedCount = Object.keys(levelProgress.stars).filter(k => Number(levelProgress.stars[k]) > 0).length;
-      roadCrossed.textContent = crossedCount + '/' + MAX_LEVEL + ' crossed';
       roadmapTrack.innerHTML = '';
       let activeWrap = null;
 
@@ -1245,14 +1239,7 @@
 
         const wrap = document.createElement('div');
         wrap.className = 'road-node-wrap';
-
-        if (isCurrent) {
-          const here = document.createElement('span');
-          here.className = 'road-here';
-          here.textContent = 'YOU';
-          wrap.append(here);
-          activeWrap = wrap;
-        }
+        if (isCurrent) activeWrap = wrap;
 
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -1289,18 +1276,14 @@
 
         const sub = document.createElement('span');
         sub.className = 'road-sub' + (earned > 0 ? ' stars' : isFinal ? ' dest' : '');
-        sub.textContent = earned > 0
-          ? '★'.repeat(earned)
-          : isFinal
-            ? '🏆 Final'
-            : getSection(cfg.tier).name.slice(0, 3);
+        sub.textContent = earned > 0 ? '★'.repeat(earned) : isFinal ? '🏆' : '·';
 
         wrap.append(btn, sub);
         step.append(wrap);
         roadmapTrack.append(step);
       });
 
-      if (activeWrap && !roadmapTrack.classList.contains('is-expanded') && activeWrap.scrollIntoView) {
+      if (activeWrap && activeWrap.scrollIntoView) {
         try { activeWrap.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } catch { }
       }
     }
@@ -2051,13 +2034,8 @@
 
     function render() {
       const cfg = getLevelConfig(currentLevel);
-      const section = getSection(cfg.tier);
       restartButton.disabled = busy;
       trialButton.disabled = busy;
-      roadExpand.disabled = busy;
-      levelLabel.textContent = 'Level ' + cfg.level + ' / ' + MAX_LEVEL;
-      tierBadge.textContent = section.name;
-      tierBadge.dataset.tier = cfg.tier;
 
       document.querySelector('#score').textContent = score;
       document.querySelector('#goal').textContent = cfg.goal;
@@ -2245,14 +2223,6 @@
     grid.onpointerup = event => endGesture(event, false);
     grid.onpointercancel = event => endGesture(event, true);
     grid.onlostpointercapture = event => endGesture(event, true);
-
-    roadExpand.onclick = () => {
-      if (busy) return;
-      haptic(6);
-      const expanded = roadmapTrack.classList.toggle('is-expanded');
-      roadExpand.setAttribute('aria-expanded', String(expanded));
-      roadExpand.textContent = expanded ? 'Compact' : 'Full Map';
-    };
 
     skipTrialButton.onclick = () => {
       if (busy || trialStep === 0) return;
