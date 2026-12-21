@@ -5,6 +5,7 @@ const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
 
 const VALID_MODES = new Set(['easy', 'moderate', 'hard']);
+const MAX_LEVEL = 20;
 const MAX_BODY_BYTES = 16 * 1024;
 const HTML_PATH = path.join(__dirname, 'sugar-swap.html');
 const FOOD_ICONS = {
@@ -47,6 +48,13 @@ function openSqlite(dbPath) {
   }
 }
 
+function ensureColumn(db, table, column, definition) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all();
+  if (!cols.some(col => col.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+}
+
 function initDatabase(dbPath) {
   const db = openSqlite(dbPath);
   db.exec(`
@@ -58,12 +66,14 @@ function initDatabase(dbPath) {
       best_moderate INTEGER NOT NULL DEFAULT 0,
       best_hard INTEGER NOT NULL DEFAULT 0,
       best_combo INTEGER NOT NULL DEFAULT 1,
+      best_level INTEGER NOT NULL DEFAULT 1,
       updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
     CREATE TABLE IF NOT EXISTS scores (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       player_name TEXT NOT NULL,
       mode TEXT NOT NULL CHECK(mode IN ('easy', 'moderate', 'hard')),
+      level INTEGER NOT NULL DEFAULT 1,
       score INTEGER NOT NULL CHECK(score >= 0),
       combo INTEGER NOT NULL DEFAULT 1,
       moves_used INTEGER NOT NULL DEFAULT 0,
@@ -72,6 +82,8 @@ function initDatabase(dbPath) {
     );
     CREATE INDEX IF NOT EXISTS idx_scores_mode_score ON scores(mode, score DESC, id ASC);
   `);
+  ensureColumn(db, 'players', 'best_level', 'INTEGER NOT NULL DEFAULT 1');
+  ensureColumn(db, 'scores', 'level', 'INTEGER NOT NULL DEFAULT 1');
   return db;
 }
 
