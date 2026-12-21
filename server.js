@@ -127,11 +127,11 @@ function createApp(dbPath = defaultDbPath()) {
   const stmtGetPlayer = db.prepare('SELECT * FROM players WHERE name = ?');
   const stmtEnsurePlayer = db.prepare('INSERT OR IGNORE INTO players (name) VALUES (?)');
   const stmtInsertScore = db.prepare(`
-    INSERT INTO scores (player_name, mode, score, combo, moves_used, won)
-    VALUES (?, ?, ?, ?, ?, ?)
+    INSERT INTO scores (player_name, mode, level, score, combo, moves_used, won)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
   `);
   const stmtLeaderboard = db.prepare(`
-    SELECT id, player_name AS name, mode, score, combo, moves_used AS movesUsed, won, created_at AS createdAt
+    SELECT id, player_name AS name, mode, level, score, combo, moves_used AS movesUsed, won, created_at AS createdAt
     FROM scores
     WHERE mode = ?
     ORDER BY score DESC, combo DESC, id ASC
@@ -164,13 +164,17 @@ function createApp(dbPath = defaultDbPath()) {
     return { mode, entries, stats };
   }
 
-  function recordScore({ name: rawName, mode, score, combo, movesUsed, won }) {
+  function recordScore({ name: rawName, mode, level, score, combo, movesUsed, won }) {
     if (!VALID_MODES.has(mode)) {
       throw Object.assign(new Error('Invalid mode'), { statusCode: 400 });
     }
+    const cleanLevel = Number(level ?? 1);
     const cleanScore = Number(score);
     const cleanCombo = Number(combo ?? 1);
     const cleanMoves = Number(movesUsed ?? 0);
+    if (!Number.isInteger(cleanLevel) || cleanLevel < 1 || cleanLevel > MAX_LEVEL) {
+      throw Object.assign(new Error('Invalid level'), { statusCode: 400 });
+    }
     if (!Number.isInteger(cleanScore) || cleanScore < 0 || cleanScore > 1000000) {
       throw Object.assign(new Error('Invalid score'), { statusCode: 400 });
     }
@@ -191,7 +195,7 @@ function createApp(dbPath = defaultDbPath()) {
       const before = stmtGetPlayer.get(name);
       const isNewBest = cleanScore > before[bestCol];
 
-      const info = stmtInsertScore.run(name, mode, cleanScore, cleanCombo, cleanMoves, wonFlag);
+      const info = stmtInsertScore.run(name, mode, cleanLevel, cleanScore, cleanCombo, cleanMoves, wonFlag);
       const insertedId = Number(info.lastInsertRowid);
 
       db.prepare(`
@@ -200,9 +204,10 @@ function createApp(dbPath = defaultDbPath()) {
             total_score = total_score + ?,
             ${bestCol} = MAX(${bestCol}, ?),
             best_combo = MAX(best_combo, ?),
+            best_level = MAX(best_level, ?),
             updated_at = CURRENT_TIMESTAMP
         WHERE name = ?
-      `).run(cleanScore, cleanScore, cleanCombo, name);
+      `).run(cleanScore, cleanScore, cleanCombo, cleanLevel, name);
 
       db.exec('COMMIT');
 
