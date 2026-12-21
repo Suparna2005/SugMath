@@ -1054,11 +1054,66 @@
 
   <script>
     const size = 8;
-    const MODES = {
-      easy: { label: 'Easy', candies: 4, moves: 25, goal: 600 },
-      moderate: { label: 'Moderate', candies: 5, moves: 20, goal: 900 },
-      hard: { label: 'Hard', candies: 6, moves: 15, goal: 1000 }
-    };
+    const MAX_LEVEL = 20;
+    const SECTIONS = [
+      { tier: 1, name: 'Starter', mode: 'easy' },
+      { tier: 2, name: 'Frost', mode: 'moderate' },
+      { tier: 3, name: 'Crunch', mode: 'hard' },
+      { tier: 4, name: 'Master', mode: 'hard' }
+    ];
+    const FROST_PATTERNS = [
+      [18, 21, 42, 45],
+      [9, 14, 18, 45, 49, 54],
+      [10, 13, 27, 36, 50, 53],
+      [9, 14, 18, 21, 42, 45, 49, 54],
+      [10, 13, 19, 20, 43, 44, 50, 53],
+      [9, 14, 18, 21, 27, 36, 42, 45, 49, 54],
+      [9, 14, 17, 22, 26, 37, 41, 46, 49, 54],
+      [9, 10, 13, 14, 18, 21, 42, 45, 49, 50, 53, 54],
+      [9, 14, 18, 21, 26, 29, 34, 37, 42, 45, 49, 54],
+      [9, 10, 13, 14, 18, 21, 27, 36, 42, 45, 49, 50, 53, 54],
+      [9, 10, 13, 14, 18, 19, 20, 21, 42, 43, 44, 45, 49, 50, 53, 54]
+    ];
+    const LEVELS = [
+      // Section 1: Starter (4 foods, open board, rising targets)
+      { level: 1, tier: 1, candies: 4, moves: 24, goal: 450, frost: 0, doubleFrost: 0 },
+      { level: 2, tier: 1, candies: 4, moves: 23, goal: 600, frost: 0, doubleFrost: 0 },
+      { level: 3, tier: 1, candies: 4, moves: 22, goal: 750, frost: 0, doubleFrost: 0 },
+      { level: 4, tier: 1, candies: 4, moves: 21, goal: 900, frost: 0, doubleFrost: 0 },
+      { level: 5, tier: 1, candies: 4, moves: 20, goal: 1050, frost: 0, doubleFrost: 0 },
+      // Section 2: Frost (5 foods + ice shields)
+      { level: 6, tier: 2, candies: 5, moves: 22, goal: 1150, frost: 4, doubleFrost: 0 },
+      { level: 7, tier: 2, candies: 5, moves: 21, goal: 1280, frost: 6, doubleFrost: 0 },
+      { level: 8, tier: 2, candies: 5, moves: 20, goal: 1400, frost: 6, doubleFrost: 0 },
+      { level: 9, tier: 2, candies: 5, moves: 19, goal: 1520, frost: 8, doubleFrost: 0 },
+      { level: 10, tier: 2, candies: 5, moves: 18, goal: 1650, frost: 8, doubleFrost: 0 },
+      // Section 3: Crunch (6 foods + more frost + double-layer ice)
+      { level: 11, tier: 3, candies: 6, moves: 21, goal: 1750, frost: 8, doubleFrost: 2 },
+      { level: 12, tier: 3, candies: 6, moves: 20, goal: 1880, frost: 10, doubleFrost: 2 },
+      { level: 13, tier: 3, candies: 6, moves: 19, goal: 2020, frost: 10, doubleFrost: 4 },
+      { level: 14, tier: 3, candies: 6, moves: 18, goal: 2160, frost: 12, doubleFrost: 4 },
+      { level: 15, tier: 3, candies: 6, moves: 17, goal: 2300, frost: 12, doubleFrost: 6 },
+      // Section 4: Master (6 foods + dense double frost + tightest moves)
+      { level: 16, tier: 4, candies: 6, moves: 19, goal: 2420, frost: 12, doubleFrost: 8 },
+      { level: 17, tier: 4, candies: 6, moves: 18, goal: 2560, frost: 14, doubleFrost: 8 },
+      { level: 18, tier: 4, candies: 6, moves: 18, goal: 2700, frost: 14, doubleFrost: 10 },
+      { level: 19, tier: 4, candies: 6, moves: 17, goal: 2850, frost: 16, doubleFrost: 12 },
+      { level: 20, tier: 4, candies: 6, moves: 16, goal: 3000, frost: 16, doubleFrost: 16 }
+    ];
+    const getLevelConfig = level => LEVELS[Math.min(Math.max(1, level), MAX_LEVEL) - 1];
+    const getSection = tier => SECTIONS[tier - 1] || SECTIONS[0];
+
+    function buildFrostLayout(cfg) {
+      const gridFrost = Array(size * size).fill(0);
+      if (!cfg.frost) return gridFrost;
+      const pattern = FROST_PATTERNS.find(p => p.length >= cfg.frost) || FROST_PATTERNS[FROST_PATTERNS.length - 1];
+      const cells = pattern.slice(0, cfg.frost);
+      cells.forEach((cell, i) => {
+        gridFrost[cell] = i < cfg.doubleFrost ? 2 : 1;
+      });
+      return gridFrost;
+    }
+
     const BOMB = 6;
     const candyNames = ['Strawberry donut', 'Cheese pizza', 'Green apple', 'Berry cone', 'Purple grapes', 'Cheeseburger', 'Power bomb'];
     const sparkColors = ['#ff5f9e', '#ffd447', '#5ce052', '#4db8ff', '#cc6eff', '#ff8243', '#ff7b24'];
@@ -1072,7 +1127,12 @@
     const trialBar = document.querySelector('#trial-bar');
     const trialText = document.querySelector('#trial-text');
     const skipTrialButton = document.querySelector('#skip-trial');
-    const modeButtons = [...document.querySelectorAll('.modes button')];
+    const prevLevelButton = document.querySelector('#prev-level');
+    const nextLevelButton = document.querySelector('#next-level');
+    const levelToggle = document.querySelector('#level-toggle');
+    const levelLabel = document.querySelector('#level-label');
+    const tierBadge = document.querySelector('#tier-badge');
+    const levelDrawer = document.querySelector('#level-drawer');
     const scoreCard = document.querySelector('#score-card');
     const movesCard = document.querySelector('#moves-card');
     const goalProgress = document.querySelector('#goal-progress');
@@ -1080,13 +1140,14 @@
     const modalStars = document.querySelector('#modal-stars');
     const modalTitle = document.querySelector('#modal-title');
     const modalSummary = document.querySelector('#modal-summary');
+    const modalNext = document.querySelector('#modal-next');
     const modalReplay = document.querySelector('#modal-replay');
 
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const TRIAL_KEY = 'sugarSwapTrialSeen';
 
-    let currentMode = 'moderate';
-    let board, score, moves, selected, gesture;
+    let currentLevel = 1;
+    let board, frost, score, moves, selected, gesture;
     let roundBestCombo = 1;
     let trialStep = 0;
     let trialPair = null;
@@ -1101,7 +1162,7 @@
       try { localStorage.setItem(key, value); } catch { }
     }
 
-    const randomCandy = () => Math.floor(Math.random() * MODES[currentMode].candies);
+    const randomCandy = () => Math.floor(Math.random() * getLevelConfig(currentLevel).candies);
 
     function getAudio() {
       const Ctx = window.AudioContext || window.webkitAudioContext;
