@@ -13,7 +13,8 @@ const FOOD_ICONS = {
   '/assets/foods/food-2.png': path.join(__dirname, 'assets', 'foods', 'food-2.png'),
   '/assets/foods/food-3.png': path.join(__dirname, 'assets', 'foods', 'food-3.png'),
   '/assets/foods/food-4.png': path.join(__dirname, 'assets', 'foods', 'food-4.png'),
-  '/assets/foods/food-5.png': path.join(__dirname, 'assets', 'foods', 'food-5.png')
+  '/assets/foods/food-5.png': path.join(__dirname, 'assets', 'foods', 'food-5.png'),
+  '/assets/foods/bomb.png': path.join(__dirname, 'assets', 'foods', 'bomb.png')
 };
 
 function defaultDbPath() {
