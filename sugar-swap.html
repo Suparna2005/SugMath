@@ -1845,15 +1845,17 @@
       } else {
         cascadeCombo = await runCascade(analysis, true);
       }
-      const { goal, moves: totalMoves } = MODES[currentMode];
+      const cfg = getLevelConfig(currentLevel);
+      const { goal, moves: totalMoves } = cfg;
 
       if (moves === 0) {
         const won = score >= goal;
         playSound(won ? 'win' : 'over');
         status.textContent = '';
         busy = false;
+        recordLevelResult(currentLevel, score, goal, won);
         render();
-        await submitRoundScore(score, roundBestCombo, totalMoves, won);
+        await submitRoundScore(score, roundBestCombo, totalMoves, won, cfg);
         showRoundModal(won, score, goal, roundBestCombo);
         return;
       }
@@ -1874,10 +1876,17 @@
     }
 
     function showRoundModal(won, finalScore, goal, bestCombo, rankInfo = '') {
-      const stars = finalScore >= goal * 1.4 ? '★★★' : won ? '★★☆' : finalScore >= goal * 0.5 ? '★☆☆' : '☆☆☆';
+      const starCount = starsCountFor(finalScore, goal);
+      const stars = starCount === 3 ? '★★★' : starCount === 2 ? '★★☆' : starCount === 1 ? '★☆☆' : '☆☆☆';
+      const hasNext = won && currentLevel < MAX_LEVEL;
       modalStars.textContent = stars;
-      modalTitle.textContent = won ? 'Level Cleared!' : 'Out of Moves';
+      modalTitle.textContent = won
+        ? (currentLevel === MAX_LEVEL ? 'All 20 Levels Cleared!' : 'Level ' + currentLevel + ' Cleared!')
+        : 'Out of Moves';
       modalSummary.textContent = 'Score ' + finalScore + ' / ' + goal + ' • Best Combo x' + bestCombo + rankInfo;
+      modalNext.hidden = !hasNext;
+      modalReplay.classList.toggle('secondary', hasNext);
+      modalReplay.textContent = won ? 'Replay Level' : 'Retry Level';
       roundModal.hidden = false;
     }
 
@@ -1922,7 +1931,7 @@
       selected = null;
       score = 0;
       roundBestCombo = 1;
-      moves = MODES[currentMode].moves;
+      moves = getLevelConfig(currentLevel).moves;
       newBoard();
       trialStep = 1;
       trialPair = findMove();
@@ -1938,19 +1947,20 @@
       selected = null;
       score = 0;
       roundBestCombo = 1;
-      moves = MODES[currentMode].moves;
+      moves = getLevelConfig(currentLevel).moves;
       if (refreshBoard || !findMove()) newBoard();
       status.textContent = message;
     }
 
-    async function submitRoundScore(finalScore, combo, movesUsed, won) {
+    async function submitRoundScore(finalScore, combo, movesUsed, won, cfg = getLevelConfig(currentLevel)) {
       try {
         const res = await fetch('/api/scores', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             name: 'Player',
-            mode: currentMode,
+            mode: getSection(cfg.tier).mode,
+            level: cfg.level,
             score: finalScore,
             combo,
             movesUsed,
@@ -1967,45 +1977,55 @@
     }
 
     function render() {
-      const mode = MODES[currentMode];
+      const cfg = getLevelConfig(currentLevel);
+      const section = getSection(cfg.tier);
       restartButton.disabled = busy;
       trialButton.disabled = busy;
-      modeButtons.forEach(button => {
-        button.disabled = busy;
-        button.setAttribute('aria-pressed', button.dataset.mode === currentMode);
-      });
+      prevLevelButton.disabled = busy || currentLevel <= 1;
+      nextLevelButton.disabled = busy || currentLevel >= MAX_LEVEL;
+      levelToggle.disabled = busy;
+      levelLabel.textContent = 'Level ' + cfg.level + ' / ' + MAX_LEVEL;
+      tierBadge.textContent = section.name;
+      tierBadge.dataset.tier = cfg.tier;
+
       document.querySelector('#score').textContent = score;
-      document.querySelector('#goal').textContent = mode.goal;
+      document.querySelector('#goal').textContent = cfg.goal;
       document.querySelector('#moves').textContent = moves;
-      scoreCard.classList.toggle('goal-met', score >= mode.goal);
+      scoreCard.classList.toggle('goal-met', score >= cfg.goal);
       movesCard.classList.toggle('low-moves', trialStep === 0 && moves > 0 && moves <= 3);
 
-      const pct = Math.min(100, Math.round((score / mode.goal) * 100));
+      const pct = Math.min(100, Math.round((score / cfg.goal) * 100));
       goalProgress.style.width = pct + '%';
-      goalProgress.classList.toggle('complete', score >= mode.goal);
+      goalProgress.classList.toggle('complete', score >= cfg.goal);
 
       tiles.forEach((tile, index) => {
         const kind = board[index];
+        const ice = frost ? frost[index] : 0;
         const candy = tile.firstChild;
         candy.dataset.kind = kind;
         tile.classList.toggle('is-bomb', kind === BOMB);
+        tile.classList.toggle('is-frost-1', ice === 1);
+        tile.classList.toggle('is-frost-2', ice === 2);
         const iconSrc = iconSrcFor(kind);
         if (candy.firstChild.getAttribute('src') !== iconSrc) {
           candy.firstChild.setAttribute('src', iconSrc);
         }
-        tile.setAttribute('aria-label', candyNames[kind] + ', row ' +
+        const iceTag = ice > 0 ? ', frozen x' + ice : '';
+        tile.setAttribute('aria-label', candyNames[kind] + iceTag + ', row ' +
           (Math.floor(index / size) + 1) + ', column ' + (index % size + 1));
         tile.setAttribute('aria-pressed', selected === index);
         tile.setAttribute('aria-disabled', busy || moves === 0);
       });
+      renderLevelDrawer();
       updateTrialGuide();
     }
 
-    function reset(mode = currentMode, withTrial = false) {
+    function reset(level = currentLevel, withTrial = false) {
       if (busy) return;
       roundModal.hidden = true;
-      currentMode = mode;
-      const config = MODES[currentMode];
+      currentLevel = Math.min(Math.max(1, Number(level) || 1), MAX_LEVEL);
+      saveProgress();
+      const config = getLevelConfig(currentLevel);
       newBoard();
       score = 0;
       roundBestCombo = 1;
@@ -2155,13 +2175,25 @@
     grid.onpointercancel = event => endGesture(event, true);
     grid.onlostpointercapture = event => endGesture(event, true);
 
-    modeButtons.forEach(button => {
-      button.onclick = () => {
-        if (busy || button.dataset.mode === currentMode) return;
-        haptic(8);
-        reset(button.dataset.mode);
-      };
-    });
+    prevLevelButton.onclick = () => {
+      if (busy || currentLevel <= 1) return;
+      haptic(8);
+      reset(currentLevel - 1);
+    };
+
+    nextLevelButton.onclick = () => {
+      if (busy || currentLevel >= MAX_LEVEL) return;
+      haptic(8);
+      reset(currentLevel + 1);
+    };
+
+    levelToggle.onclick = () => {
+      if (busy) return;
+      haptic(6);
+      const opening = levelDrawer.hidden;
+      levelDrawer.hidden = !opening;
+      levelToggle.setAttribute('aria-expanded', String(opening));
+    };
 
     skipTrialButton.onclick = () => {
       if (busy || trialStep === 0) return;
@@ -2181,9 +2213,12 @@
     });
 
     restartButton.onclick = () => reset();
+    modalNext.onclick = () => {
+      if (currentLevel < MAX_LEVEL) reset(currentLevel + 1);
+    };
     modalReplay.onclick = () => reset();
 
-    reset('moderate', loadStore(TRIAL_KEY) !== '1');
+    reset(currentLevel, loadStore(TRIAL_KEY) !== '1');
   </script>
 </body>
 
