@@ -125,3 +125,35 @@ test('serves all 6 real-life food icon PNG assets and bomb PNG asset', async () 
     assert.equal(missing.status, 404);
   });
 });
+
+test('records and validates levels 1 through 20 and serves strictly harder progression', async () => {
+  await withServer(async baseUrl => {
+    const res14 = await fetch(`${baseUrl}/api/scores`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Suparna', mode: 'hard', level: 14, score: 2210, combo: 4, movesUsed: 18, won: true })
+    });
+    assert.equal(res14.status, 201);
+    const data14 = await res14.json();
+    assert.equal(data14.player.best_level, 14);
+    assert.equal(data14.leaderboard.entries[0].level, 14);
+
+    for (const badLevel of [0, 21, 1.5]) {
+      const bad = await fetch(`${baseUrl}/api/scores`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'Suparna', mode: 'hard', level: badLevel, score: 500 })
+      });
+      assert.equal(bad.status, 400);
+    }
+
+    const html = await (await fetch(baseUrl + '/')).text();
+    const match = html.match(/const LEVELS = (\[[\s\S]*?\]);/);
+    assert.ok(match, 'LEVELS table present');
+    const levels = new Function(`return ${match[1]}`)();
+    assert.equal(levels.length, 20);
+    for (let i = 1; i < levels.length; i += 1) {
+      assert.ok(levels[i].goal > levels[i - 1].goal, `level ${levels[i].level} goal increases`);
+    }
+  });
+});

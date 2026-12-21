@@ -1,6 +1,6 @@
 # Sugar Swap (SugMath)
 
-A full-stack match-3 puzzle game with touch-first drag-to-swap controls, custom SVG candy icons, Easy / Moderate / Hard modes, guided onboarding trial, Web Audio sound effects, and a Node.js + SQLite backend for player profiles and live leaderboards.
+A full-stack match-3 puzzle game with touch-first drag-to-swap controls, photorealistic food & power-bomb PNG icons, **20 progressive levels across 4 escalating sections** (Starter, Frost, Crunch, and Master with single and double-layer ice shields), 4-match Bomb crash explosions with multi-layered Web Audio boom sound effects, guided onboarding trial, and a Node.js + SQLite backend.
 
 ## Run Locally
 
