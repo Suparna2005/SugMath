@@ -998,16 +998,21 @@
         </div>
       </header>
 
-      <div class="modes" role="group" aria-label="Difficulty mode">
-        <button type="button" data-mode="easy" aria-pressed="false">Easy</button>
-        <button type="button" data-mode="moderate" aria-pressed="true">Moderate</button>
-        <button type="button" data-mode="hard" aria-pressed="false">Hard</button>
+      <div class="level-bar" role="region" aria-label="Level selector">
+        <button id="prev-level" class="level-nav" type="button" aria-label="Previous level">‹</button>
+        <button id="level-toggle" class="level-toggle" type="button" aria-expanded="false" aria-controls="level-drawer">
+          <span id="level-label">Level 1 / 20</span>
+          <span id="tier-badge" class="tier-badge" data-tier="1">Starter</span>
+        </button>
+        <button id="next-level" class="level-nav" type="button" aria-label="Next level">›</button>
       </div>
+
+      <div id="level-drawer" class="level-drawer" role="region" aria-label="Choose level 1 to 20" hidden></div>
 
       <div class="stats">
         <span id="score-card" class="stat-card">Score <b id="score">0</b></span>
-        <span class="stat-card">Goal <b id="goal">900</b></span>
-        <span id="moves-card" class="stat-card">Moves <b id="moves">20</b></span>
+        <span class="stat-card">Goal <b id="goal">450</b></span>
+        <span id="moves-card" class="stat-card">Moves <b id="moves">24</b></span>
       </div>
 
       <div class="progress-track" aria-hidden="true">
@@ -1027,7 +1032,10 @@
             <div id="modal-stars" class="stars">★★★</div>
             <h2 id="modal-title">Level Cleared!</h2>
             <p id="modal-summary">Score: 0</p>
-            <button id="modal-replay" type="button">Play Again</button>
+            <div class="modal-actions">
+              <button id="modal-next" type="button" hidden>Next Level ›</button>
+              <button id="modal-replay" type="button">Play Again</button>
+            </div>
           </div>
         </div>
       </div>
