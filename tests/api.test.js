@@ -155,6 +155,8 @@ test('records and validates levels 1 through 20 and serves strictly harder progr
     for (let i = 1; i < levels.length; i += 1) {
       assert.ok(levels[i].goal > levels[i - 1].goal, `level ${levels[i].level} goal increases`);
     }
+    assert.ok(levels[0].moves <= 16 && levels[0].goal >= 650);
+    assert.ok(levels[19].moves <= 8 && levels[19].goal >= 5000);
     assert.match(html, /computeUnlocked/);
     assert.match(html, /renderRoadmap/);
     assert.match(html, /cfg\.level <= levelProgress\.unlocked/);

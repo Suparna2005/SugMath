@@ -1015,8 +1015,8 @@
 
       <div class="stats">
         <span id="score-card" class="stat-card">Score <b id="score">0</b></span>
-        <span class="stat-card">Goal <b id="goal">450</b></span>
-        <span id="moves-card" class="stat-card">Moves <b id="moves">24</b></span>
+        <span class="stat-card">Goal <b id="goal">650</b></span>
+        <span id="moves-card" class="stat-card">Moves <b id="moves">16</b></span>
       </div>
 
       <div class="progress-track" aria-hidden="true">
@@ -1079,30 +1079,30 @@
       [9, 10, 13, 14, 18, 19, 20, 21, 42, 43, 44, 45, 49, 50, 53, 54]
     ];
     const LEVELS = [
-      // Section 1: Starter (4 foods, open board, rising targets)
-      { level: 1, tier: 1, candies: 4, moves: 24, goal: 450, frost: 0, doubleFrost: 0 },
-      { level: 2, tier: 1, candies: 4, moves: 23, goal: 600, frost: 0, doubleFrost: 0 },
-      { level: 3, tier: 1, candies: 4, moves: 22, goal: 750, frost: 0, doubleFrost: 0 },
-      { level: 4, tier: 1, candies: 4, moves: 21, goal: 900, frost: 0, doubleFrost: 0 },
-      { level: 5, tier: 1, candies: 4, moves: 20, goal: 1050, frost: 0, doubleFrost: 0 },
+      // Section 1: Starter (4 foods, open board, tight moves & high targets)
+      { level: 1, tier: 1, candies: 4, moves: 16, goal: 650, frost: 0, doubleFrost: 0 },
+      { level: 2, tier: 1, candies: 4, moves: 15, goal: 850, frost: 0, doubleFrost: 0 },
+      { level: 3, tier: 1, candies: 4, moves: 14, goal: 1050, frost: 0, doubleFrost: 0 },
+      { level: 4, tier: 1, candies: 4, moves: 13, goal: 1250, frost: 0, doubleFrost: 0 },
+      { level: 5, tier: 1, candies: 4, moves: 12, goal: 1450, frost: 0, doubleFrost: 0 },
       // Section 2: Frost (5 foods + ice shields)
-      { level: 6, tier: 2, candies: 5, moves: 22, goal: 1150, frost: 4, doubleFrost: 0 },
-      { level: 7, tier: 2, candies: 5, moves: 21, goal: 1280, frost: 6, doubleFrost: 0 },
-      { level: 8, tier: 2, candies: 5, moves: 20, goal: 1400, frost: 6, doubleFrost: 0 },
-      { level: 9, tier: 2, candies: 5, moves: 19, goal: 1520, frost: 8, doubleFrost: 0 },
-      { level: 10, tier: 2, candies: 5, moves: 18, goal: 1650, frost: 8, doubleFrost: 0 },
+      { level: 6, tier: 2, candies: 5, moves: 15, goal: 1650, frost: 4, doubleFrost: 0 },
+      { level: 7, tier: 2, candies: 5, moves: 14, goal: 1850, frost: 6, doubleFrost: 0 },
+      { level: 8, tier: 2, candies: 5, moves: 13, goal: 2050, frost: 6, doubleFrost: 0 },
+      { level: 9, tier: 2, candies: 5, moves: 12, goal: 2250, frost: 8, doubleFrost: 0 },
+      { level: 10, tier: 2, candies: 5, moves: 11, goal: 2450, frost: 8, doubleFrost: 0 },
       // Section 3: Crunch (6 foods + more frost + double-layer ice)
-      { level: 11, tier: 3, candies: 6, moves: 21, goal: 1750, frost: 8, doubleFrost: 2 },
-      { level: 12, tier: 3, candies: 6, moves: 20, goal: 1880, frost: 10, doubleFrost: 2 },
-      { level: 13, tier: 3, candies: 6, moves: 19, goal: 2020, frost: 10, doubleFrost: 4 },
-      { level: 14, tier: 3, candies: 6, moves: 18, goal: 2160, frost: 12, doubleFrost: 4 },
-      { level: 15, tier: 3, candies: 6, moves: 17, goal: 2300, frost: 12, doubleFrost: 6 },
-      // Section 4: Master (6 foods + dense double frost + tightest moves)
-      { level: 16, tier: 4, candies: 6, moves: 19, goal: 2420, frost: 12, doubleFrost: 8 },
-      { level: 17, tier: 4, candies: 6, moves: 18, goal: 2560, frost: 14, doubleFrost: 8 },
-      { level: 18, tier: 4, candies: 6, moves: 18, goal: 2700, frost: 14, doubleFrost: 10 },
-      { level: 19, tier: 4, candies: 6, moves: 17, goal: 2850, frost: 16, doubleFrost: 12 },
-      { level: 20, tier: 4, candies: 6, moves: 16, goal: 3000, frost: 16, doubleFrost: 16 }
+      { level: 11, tier: 3, candies: 6, moves: 14, goal: 2650, frost: 8, doubleFrost: 2 },
+      { level: 12, tier: 3, candies: 6, moves: 13, goal: 2850, frost: 10, doubleFrost: 2 },
+      { level: 13, tier: 3, candies: 6, moves: 12, goal: 3050, frost: 10, doubleFrost: 4 },
+      { level: 14, tier: 3, candies: 6, moves: 11, goal: 3250, frost: 12, doubleFrost: 4 },
+      { level: 15, tier: 3, candies: 6, moves: 10, goal: 3500, frost: 12, doubleFrost: 6 },
+      // Section 4: Master (6 foods + dense double frost + hardest moves)
+      { level: 16, tier: 4, candies: 6, moves: 12, goal: 3750, frost: 12, doubleFrost: 8 },
+      { level: 17, tier: 4, candies: 6, moves: 11, goal: 4000, frost: 14, doubleFrost: 8 },
+      { level: 18, tier: 4, candies: 6, moves: 10, goal: 4300, frost: 14, doubleFrost: 10 },
+      { level: 19, tier: 4, candies: 6, moves: 9, goal: 4600, frost: 16, doubleFrost: 12 },
+      { level: 20, tier: 4, candies: 6, moves: 8, goal: 5000, frost: 16, doubleFrost: 16 }
     ];
     const getLevelConfig = level => LEVELS[Math.min(Math.max(1, level), MAX_LEVEL) - 1];
     const getSection = tier => SECTIONS[tier - 1] || SECTIONS[0];
