@@ -900,8 +900,10 @@
       moderate: { label: 'Moderate', candies: 5, moves: 20, goal: 900 },
       hard: { label: 'Hard', candies: 6, moves: 15, goal: 1000 }
     };
-    const candyNames = ['Strawberry donut', 'Cheese pizza', 'Green apple', 'Berry cone', 'Purple grapes', 'Cheeseburger'];
-    const sparkColors = ['#ff5f9e', '#ffd447', '#5ce052', '#4db8ff', '#cc6eff', '#ff8243'];
+    const BOMB = 6;
+    const candyNames = ['Strawberry donut', 'Cheese pizza', 'Green apple', 'Berry cone', 'Purple grapes', 'Cheeseburger', 'Power bomb'];
+    const sparkColors = ['#ff5f9e', '#ffd447', '#5ce052', '#4db8ff', '#cc6eff', '#ff8243', '#ff7b24'];
+    const iconSrcFor = kind => kind === BOMB ? '/assets/foods/bomb.png' : '/assets/foods/food-' + kind + '.png';
 
     const grid = document.querySelector('#board');
     const fxLayer = document.querySelector('#fx-layer');
@@ -942,23 +944,87 @@
 
     const randomCandy = () => Math.floor(Math.random() * MODES[currentMode].candies);
 
-    function playTone(freq, duration = 0.09, type = 'sine', gain = 0.08, delay = 0) {
+    function getAudio() {
       const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.09, type = 'sine', gain = 0.08, delay = 0) {
       try {
-        if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const now = audioCtx.currentTime + delay;
-        const osc = audioCtx.createOscillator();
-        const amp = audioCtx.createGain();
+        const ctx = getAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const amp = ctx.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, now);
         amp.gain.setValueAtTime(0.001, now);
         amp.gain.exponentialRampToValueAtTime(gain, now + 0.015);
         amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-        osc.connect(amp).connect(audioCtx.destination);
+        osc.connect(amp).connect(ctx.destination);
         osc.start(now);
         osc.stop(now + duration + 0.02);
+      } catch { }
+    }
+
+    function playExplosion(chainCount = 1) {
+      try {
+        const ctx = getAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const boost = Math.min(1 + (chainCount - 1) * 0.14, 1.45);
+
+        // Deep sub-bass punch drop
+        const sub = ctx.createOscillator();
+        const subGain = ctx.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(160, now);
+        sub.frequency.exponentialRampToValueAtTime(28, now + 0.42);
+        subGain.gain.setValueAtTime(0.28 * boost, now);
+        subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.44);
+        sub.connect(subGain).connect(ctx.destination);
+        sub.start(now);
+        sub.stop(now + 0.46);
+
+        // Low crunch layer
+        const crunch = ctx.createOscillator();
+        const crunchGain = ctx.createGain();
+        crunch.type = 'sawtooth';
+        crunch.frequency.setValueAtTime(105, now);
+        crunch.frequency.exponentialRampToValueAtTime(32, now + 0.28);
+        crunchGain.gain.setValueAtTime(0.12 * boost, now);
+        crunchGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+        crunch.connect(crunchGain).connect(ctx.destination);
+        crunch.start(now);
+        crunch.stop(now + 0.32);
+
+        // Filtered white-noise crash blast
+        const sampleCount = Math.floor(ctx.sampleRate * 0.46);
+        const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < sampleCount; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / sampleCount, 0.55);
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.Q.setValueAtTime(1.4, now);
+        filter.frequency.setValueAtTime(2600, now);
+        filter.frequency.exponentialRampToValueAtTime(140, now + 0.42);
+        const noiseGain = ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.26 * boost, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
+        noise.connect(filter).connect(noiseGain).connect(ctx.destination);
+        noise.start(now);
+        noise.stop(now + 0.47);
+
+        // Crisp debris chimes
+        playTone(760, 0.09, 'triangle', 0.06, 0.03);
+        playTone(1080, 0.11, 'sine', 0.05, 0.08);
       } catch { }
     }
 
@@ -971,6 +1037,10 @@
         const base = 440 * Math.pow(1.12, Math.min(combo - 1, 6));
         playTone(base, 0.12, 'sine', 0.08);
         playTone(base * 1.25, 0.14, 'triangle', 0.06, 0.05);
+      } else if (kind === 'forge') {
+        [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.13, 'triangle', 0.07, i * 0.035));
+      } else if (kind === 'boom') {
+        playExplosion(combo);
       } else if (kind === 'win') {
         [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.18, 'triangle', 0.08, i * 0.08));
       } else if (kind === 'over') {
@@ -982,18 +1052,71 @@
       if (navigator.vibrate) navigator.vibrate(pattern);
     }
 
-    function matches() {
-      const found = new Set();
-      for (let index = 0; index < board.length; index++) {
-        const col = index % size;
-        if (col < size - 2 && board[index] === board[index + 1] && board[index] === board[index + 2]) {
-          [index, index + 1, index + 2].forEach(cell => found.add(cell));
-        }
-        if (index + 2 * size < board.length && board[index] === board[index + size] && board[index] === board[index + 2 * size]) {
-          [index, index + size, index + 2 * size].forEach(cell => found.add(cell));
+    function analyzeMatches(preferred = []) {
+      const matched = new Set();
+      const runs4 = [];
+
+      // Horizontal runs
+      for (let row = 0; row < size; row++) {
+        let col = 0;
+        while (col < size) {
+          const start = row * size + col;
+          const kind = board[start];
+          if (kind === BOMB) {
+            col++;
+            continue;
+          }
+          let len = 1;
+          while (col + len < size && board[row * size + col + len] === kind) len++;
+          if (len >= 3) {
+            const run = [];
+            for (let k = 0; k < len; k++) {
+              const cell = row * size + col + k;
+              matched.add(cell);
+              run.push(cell);
+            }
+            if (len >= 4) runs4.push(run);
+          }
+          col += len;
         }
       }
-      return found;
+
+      // Vertical runs
+      for (let col = 0; col < size; col++) {
+        let row = 0;
+        while (row < size) {
+          const start = row * size + col;
+          const kind = board[start];
+          if (kind === BOMB) {
+            row++;
+            continue;
+          }
+          let len = 1;
+          while (row + len < size && board[(row + len) * size + col] === kind) len++;
+          if (len >= 3) {
+            const run = [];
+            for (let k = 0; k < len; k++) {
+              const cell = (row + k) * size + col;
+              matched.add(cell);
+              run.push(cell);
+            }
+            if (len >= 4) runs4.push(run);
+          }
+          row += len;
+        }
+      }
+
+      const bombSpawns = new Set();
+      for (const run of runs4) {
+        if (run.some(cell => bombSpawns.has(cell))) continue;
+        const choice = preferred.find(cell => run.includes(cell));
+        bombSpawns.add(choice !== undefined ? choice : run[Math.floor(run.length / 2)]);
+      }
+      return { matched, bombSpawns };
+    }
+
+    function matches() {
+      return analyzeMatches().matched;
     }
 
     function swap(first, second) {
@@ -1001,18 +1124,23 @@
     }
 
     function findMove() {
+      let bombFallback = null;
       for (let index = 0; index < board.length; index++) {
         const neighbors = [];
         if (index % size < size - 1) neighbors.push(index + 1);
         if (index + size < board.length) neighbors.push(index + size);
         for (const neighbor of neighbors) {
+          if (board[index] === BOMB || board[neighbor] === BOMB) {
+            if (!bombFallback) bombFallback = [index, neighbor];
+            continue;
+          }
           swap(index, neighbor);
           const valid = matches().size > 0;
           swap(index, neighbor);
           if (valid) return [index, neighbor];
         }
       }
-      return null;
+      return bombFallback;
     }
 
     function newBoard() {
@@ -1110,38 +1238,194 @@
       ));
     }
 
-    async function runCascade(cleared, countScore) {
-      let combo = 0;
-      while (cleared.size > 0) {
+    function collectBlast(triggers) {
+      const blastCells = new Set();
+      const detonated = new Set();
+      const epicenters = [];
+      const queue = [];
+
+      triggers.forEach(({ cell, radius }) => {
+        if (!detonated.has(cell)) {
+          detonated.add(cell);
+          queue.push({ cell, radius });
+        }
+      });
+
+      while (queue.length > 0) {
+        const { cell, radius } = queue.shift();
+        epicenters.push({ cell, radius });
+        const row = Math.floor(cell / size);
+        const col = cell % size;
+        for (let dr = -radius; dr <= radius; dr++) {
+          for (let dc = -radius; dc <= radius; dc++) {
+            const nr = row + dr;
+            const nc = col + dc;
+            if (nr < 0 || nr >= size || nc < 0 || nc >= size) continue;
+            const target = nr * size + nc;
+            blastCells.add(target);
+            if (board[target] === BOMB && !detonated.has(target)) {
+              detonated.add(target);
+              queue.push({ cell: target, radius: 1 });
+            }
+          }
+        }
+      }
+      return { blastCells, epicenters };
+    }
+
+    function spawnBoomFX(epicenters, blastCells, text) {
+      if (reducedMotion.matches || epicenters.length === 0) return;
+      const boardRect = grid.getBoundingClientRect();
+
+      grid.classList.remove('crash-shake');
+      void grid.offsetWidth;
+      grid.classList.add('crash-shake');
+      setTimeout(() => grid.classList.remove('crash-shake'), 460);
+
+      const primary = tiles[epicenters[0].cell].getBoundingClientRect();
+      const flash = document.createElement('div');
+      flash.className = 'blast-flash';
+      flash.style.setProperty('--bx', ((primary.left - boardRect.left + primary.width / 2) / boardRect.width * 100).toFixed(1) + '%');
+      flash.style.setProperty('--by', ((primary.top - boardRect.top + primary.height / 2) / boardRect.height * 100).toFixed(1) + '%');
+      fxLayer.append(flash);
+      setTimeout(() => flash.remove(), 360);
+
+      const debrisPalette = ['#ff5a1f', '#ffb830', '#fff099', '#ff3d6e'];
+      epicenters.forEach(({ cell, radius }) => {
+        const r = tiles[cell].getBoundingClientRect();
+        const x = r.left - boardRect.left + r.width / 2;
+        const y = r.top - boardRect.top + r.height / 2;
+
+        const ring = document.createElement('span');
+        ring.className = 'shockwave';
+        ring.style.left = x + 'px';
+        ring.style.top = y + 'px';
+        ring.style.setProperty('--sw-scale', radius >= 2 ? '4.1' : '2.7');
+        fxLayer.append(ring);
+        setTimeout(() => ring.remove(), 500);
+
+        const count = radius >= 2 ? 26 : 18;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const dist = (radius >= 2 ? 36 : 24) + Math.random() * (radius >= 2 ? 78 : 54);
+          const spark = document.createElement('span');
+          spark.className = 'spark debris';
+          spark.style.left = x + 'px';
+          spark.style.top = y + 'px';
+          spark.style.background = debrisPalette[i % debrisPalette.length];
+          spark.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+          spark.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+          fxLayer.append(spark);
+          setTimeout(() => spark.remove(), 640);
+        }
+      });
+
+      if (text) {
+        const pop = document.createElement('span');
+        pop.className = 'float-pop boom';
+        pop.textContent = text;
+        const cx = primary.left - boardRect.left + primary.width / 2;
+        const cy = primary.top - boardRect.top + primary.height / 2;
+        pop.style.left = Math.min(Math.max(cx, 62), boardRect.width - 62) + 'px';
+        pop.style.top = Math.min(Math.max(cy, 30), boardRect.height - 24) + 'px';
+        fxLayer.append(pop);
+        setTimeout(() => pop.remove(), 900);
+      }
+    }
+
+    async function runCascade(initialAnalysis, countScore, initialCombo = 0) {
+      let analysis = initialAnalysis;
+      let combo = initialCombo;
+      while (analysis.matched.size > 0) {
         combo++;
-        haptic(16);
+        const { matched, bombSpawns } = analysis;
+        const forgedBomb = bombSpawns.size > 0;
+        haptic(forgedBomb ? [20, 18, 28] : 16);
         playSound('match', combo);
+        if (forgedBomb) playSound('forge');
+
         let gained = 0;
         if (countScore) {
-          const bonus = cleared.size >= 4 ? (cleared.size - 3) * 25 : 0;
-          gained = cleared.size * 10 * combo + bonus;
+          const bonus = matched.size >= 4 ? (matched.size - 3) * 25 : 0;
+          gained = matched.size * 10 * combo + bonus;
           score += gained;
           roundBestCombo = Math.max(roundBestCombo, combo);
         }
         const label = countScore
-          ? (combo > 1 ? 'x' + combo + ' +' + gained : '+' + gained)
-          : (combo > 1 ? 'Combo x' + combo + '!' : 'Nice!');
-        spawnMatchFX(cleared, label, combo);
-        await Promise.all([...cleared].map(cell => animateCandy(cell, [
-          { transform: 'scale(1)', opacity: 1 },
-          { transform: 'scale(1.24)', filter: 'brightness(1.55)', opacity: 1, offset: .35 },
-          { transform: 'scale(.12)', opacity: 0 }
-        ], 225, 'ease-out')));
-        const drops = refill(cleared);
+          ? (forgedBomb ? 'BOMB! +' + gained : (combo > 1 ? 'x' + combo + ' +' + gained : '+' + gained))
+          : (forgedBomb ? 'BOMB READY!' : (combo > 1 ? 'Combo x' + combo + '!' : 'Nice!'));
+        spawnMatchFX(matched, label, forgedBomb ? Math.max(combo, 2) : combo);
+
+        const popped = new Set([...matched].filter(cell => !bombSpawns.has(cell)));
+        await Promise.all([
+          ...[...popped].map(cell => animateCandy(cell, [
+            { transform: 'scale(1)', opacity: 1 },
+            { transform: 'scale(1.24)', filter: 'brightness(1.55)', opacity: 1, offset: .35 },
+            { transform: 'scale(.12)', opacity: 0 }
+          ], 225, 'ease-out')),
+          ...[...bombSpawns].map(cell => animateCandy(cell, [
+            { transform: 'scale(1)' },
+            { transform: 'scale(1.32)', filter: 'brightness(1.75)', offset: .45 },
+            { transform: 'scale(0.85)' }
+          ], 225, 'ease-out'))
+        ]);
+
+        bombSpawns.forEach(cell => { board[cell] = BOMB; });
+        const drops = refill(popped);
         render();
+
+        await Promise.all([...bombSpawns].map(cell => animateCandy(cell, [
+          { transform: 'scale(0.5)' },
+          { transform: 'scale(1.18)', offset: .55 },
+          { transform: 'scale(1)' }
+        ], 210, 'cubic-bezier(.22,1,.36,1)')));
+
         const pitch = tiles[size].getBoundingClientRect().top - tiles[0].getBoundingClientRect().top;
         await Promise.all(drops.map(([cell, rows]) => animateCandy(cell, [
           { transform: 'translateY(-' + (rows * pitch) + 'px)', opacity: .25 },
           { transform: 'translateY(0)', opacity: 1 }
         ], 230, 'cubic-bezier(.3,.05,.6,1)')));
-        cleared = matches();
+        analysis = analyzeMatches();
       }
       return combo;
+    }
+
+    async function runBombBlast(triggers, countScore) {
+      const { blastCells, epicenters } = collectBlast(triggers);
+      haptic([35, 20, 75]);
+      playSound('boom', epicenters.length);
+
+      let gained = 0;
+      if (countScore) {
+        const megaBonus = epicenters.some(e => e.radius >= 2) ? 140 : 60;
+        const chainBonus = (epicenters.length - 1) * 80;
+        gained = blastCells.size * 22 + megaBonus + chainBonus;
+        score += gained;
+      }
+
+      const tag = epicenters.some(e => e.radius >= 2) ? 'MEGA BOOM!' : 'BOOM!';
+      const label = countScore ? tag + ' +' + gained : tag;
+      spawnBoomFX(epicenters, blastCells, label);
+
+      await Promise.all([...blastCells].map(cell => animateCandy(cell, [
+        { transform: 'scale(1) rotate(0deg)', opacity: 1 },
+        { transform: 'scale(1.3) rotate(-6deg)', filter: 'brightness(1.85)', opacity: 1, offset: .28 },
+        { transform: 'scale(0.06) rotate(18deg)', opacity: 0 }
+      ], 260, 'ease-out')));
+
+      const drops = refill(blastCells);
+      render();
+      const pitch = tiles[size].getBoundingClientRect().top - tiles[0].getBoundingClientRect().top;
+      await Promise.all(drops.map(([cell, rows]) => animateCandy(cell, [
+        { transform: 'translateY(-' + (rows * pitch) + 'px)', opacity: .25 },
+        { transform: 'translateY(0)', opacity: 1 }
+      ], 240, 'cubic-bezier(.3,.05,.6,1)')));
+
+      const followUp = analyzeMatches();
+      if (followUp.matched.size > 0) {
+        return await runCascade(followUp, countScore, 1);
+      }
+      return 1;
     }
 
     async function choose(index) {
@@ -1167,9 +1451,13 @@
       playSound('swap');
       await animateSwap(first, index, startFirst, startSecond);
       swap(first, index);
-      const cleared = matches();
+
+      const firstBomb = board[first] === BOMB;
+      const secondBomb = board[index] === BOMB;
+      const analysis = analyzeMatches([index, first]);
       render();
-      if (cleared.size === 0) {
+
+      if (!firstBomb && !secondBomb && analysis.matched.size === 0) {
         haptic([18, 30, 18]);
         playSound('bad');
         await animateSwap(first, index);
@@ -1181,7 +1469,14 @@
       }
 
       if (trialStep > 0) {
-        await runCascade(cleared, false);
+        if (firstBomb || secondBomb) {
+          const triggers = firstBomb && secondBomb
+            ? [{ cell: index, radius: 2 }]
+            : [{ cell: secondBomb ? index : first, radius: 1 }];
+          await runBombBlast(triggers, false);
+        } else {
+          await runCascade(analysis, false);
+        }
         if (!findMove()) newBoard();
         if (trialStep === 1) {
           trialStep = 2;
@@ -1197,7 +1492,16 @@
 
       moves--;
       const previousScore = score;
-      const cascadeCombo = await runCascade(cleared, true);
+      let cascadeCombo = 1;
+      const didBomb = firstBomb || secondBomb;
+      if (didBomb) {
+        const triggers = firstBomb && secondBomb
+          ? [{ cell: index, radius: 2 }]
+          : [{ cell: secondBomb ? index : first, radius: 1 }];
+        cascadeCombo = await runBombBlast(triggers, true);
+      } else {
+        cascadeCombo = await runCascade(analysis, true);
+      }
       const { goal, moves: totalMoves } = MODES[currentMode];
 
       if (moves === 0) {
@@ -1217,9 +1521,10 @@
       } else {
         const gained = score - previousScore;
         const comboTag = cascadeCombo > 1 ? ' (x' + cascadeCombo + ' combo!)' : '';
+        const prefix = didBomb ? 'BOOM! ' : '';
         status.textContent = previousScore < goal && score >= goal
-          ? '+' + gained + ' points — Goal reached!' + comboTag
-          : '+' + gained + ' points' + comboTag;
+          ? prefix + '+' + gained + ' points — Goal reached!' + comboTag
+          : prefix + '+' + gained + ' points' + comboTag;
       }
       busy = false;
       render();
@@ -1340,7 +1645,8 @@
         const kind = board[index];
         const candy = tile.firstChild;
         candy.dataset.kind = kind;
-        const iconSrc = '/assets/foods/food-' + kind + '.png';
+        tile.classList.toggle('is-bomb', kind === BOMB);
+        const iconSrc = iconSrcFor(kind);
         if (candy.firstChild.getAttribute('src') !== iconSrc) {
           candy.firstChild.setAttribute('src', iconSrc);
         }
@@ -1374,7 +1680,7 @@
 
     for (let k = 0; k < candyNames.length; k++) {
       const preload = new Image();
-      preload.src = '/assets/foods/food-' + k + '.png';
+      preload.src = iconSrcFor(k);
     }
 
     const tiles = Array.from({ length: size * size }, (_, index) => {
