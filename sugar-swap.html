@@ -312,6 +312,17 @@
       color: var(--gold);
     }
 
+    .level-pill.locked {
+      opacity: 0.42;
+      cursor: not-allowed;
+      border-color: rgba(182, 146, 255, 0.08);
+    }
+
+    .level-pill.locked .mini-stars {
+      color: var(--ink-soft);
+      font-size: 0.65rem;
+    }
+
     .modal-actions {
       display: grid;
       gap: 8px;
@@ -1166,9 +1177,10 @@
     function loadProgress() {
       try {
         const parsed = JSON.parse(loadStore(PROGRESS_KEY) || '{}');
+        const unlocked = Math.min(Math.max(1, Number(parsed.unlocked) || 1), MAX_LEVEL);
         return {
-          currentLevel: Math.min(Math.max(1, Number(parsed.currentLevel) || 1), MAX_LEVEL),
-          unlocked: Math.min(Math.max(1, Number(parsed.unlocked) || 1), MAX_LEVEL),
+          currentLevel: Math.min(Math.max(1, Number(parsed.currentLevel) || 1), unlocked),
+          unlocked,
           stars: parsed.stars && typeof parsed.stars === 'object' ? parsed.stars : {}
         };
       } catch {
@@ -1206,23 +1218,27 @@
       LEVELS.forEach(cfg => {
         const btn = document.createElement('button');
         btn.type = 'button';
+        const unlocked = cfg.level <= levelProgress.unlocked;
         const earned = Number(levelProgress.stars[cfg.level] || 0);
         btn.className = 'level-pill' +
           (cfg.level === currentLevel ? ' active' : '') +
-          (earned > 0 ? ' cleared' : '');
-        btn.disabled = busy;
+          (earned > 0 ? ' cleared' : '') +
+          (!unlocked ? ' locked' : '');
+        btn.disabled = busy || !unlocked;
+        btn.setAttribute('aria-disabled', String(busy || !unlocked));
         btn.setAttribute('aria-label', 'Level ' + cfg.level + ', ' + getSection(cfg.tier).name +
-          (earned > 0 ? ', ' + earned + ' stars' : ''));
+          (!unlocked ? ', locked' : earned > 0 ? ', ' + earned + ' stars' : ''));
+        if (!unlocked) btn.title = 'Complete Level ' + (cfg.level - 1) + ' to unlock';
 
         const num = document.createElement('span');
         num.textContent = cfg.level;
         const stars = document.createElement('span');
         stars.className = 'mini-stars';
-        stars.textContent = earned > 0 ? '★'.repeat(earned) : getSection(cfg.tier).name.slice(0, 3);
+        stars.textContent = !unlocked ? '🔒' : (earned > 0 ? '★'.repeat(earned) : getSection(cfg.tier).name.slice(0, 3));
         btn.append(num, stars);
 
         btn.onclick = () => {
-          if (busy) return;
+          if (busy || !unlocked) return;
           haptic(8);
           levelDrawer.hidden = true;
           levelToggle.setAttribute('aria-expanded', 'false');
@@ -1982,7 +1998,10 @@
       restartButton.disabled = busy;
       trialButton.disabled = busy;
       prevLevelButton.disabled = busy || currentLevel <= 1;
-      nextLevelButton.disabled = busy || currentLevel >= MAX_LEVEL;
+      nextLevelButton.disabled = busy || currentLevel >= levelProgress.unlocked;
+      nextLevelButton.title = currentLevel >= levelProgress.unlocked && currentLevel < MAX_LEVEL
+        ? 'Complete Level ' + currentLevel + ' to unlock Level ' + (currentLevel + 1)
+        : '';
       levelToggle.disabled = busy;
       levelLabel.textContent = 'Level ' + cfg.level + ' / ' + MAX_LEVEL;
       tierBadge.textContent = section.name;
@@ -2023,7 +2042,7 @@
     function reset(level = currentLevel, withTrial = false) {
       if (busy) return;
       roundModal.hidden = true;
-      currentLevel = Math.min(Math.max(1, Number(level) || 1), MAX_LEVEL);
+      currentLevel = Math.min(Math.max(1, Number(level) || 1), levelProgress.unlocked);
       saveProgress();
       const config = getLevelConfig(currentLevel);
       newBoard();
@@ -2182,7 +2201,7 @@
     };
 
     nextLevelButton.onclick = () => {
-      if (busy || currentLevel >= MAX_LEVEL) return;
+      if (busy || currentLevel >= levelProgress.unlocked) return;
       haptic(8);
       reset(currentLevel + 1);
     };
@@ -2214,7 +2233,7 @@
 
     restartButton.onclick = () => reset();
     modalNext.onclick = () => {
-      if (currentLevel < MAX_LEVEL) reset(currentLevel + 1);
+      if (currentLevel < levelProgress.unlocked) reset(currentLevel + 1);
     };
     modalReplay.onclick = () => reset();
 
